@@ -26,4 +26,4 @@ For many operations, the "natural-order" property is not important. In particula
 
 # Optimizations
 
-A large part of the cost of building the index for *B* is *locating* the (nearest of exact) IDs in the large vocabulary of *A*. However, for a sequence of rebuilds of *B* relative to the same index *A*, we can reuse the results of the last such *locating*. So if, for example, we rebuild *B* once every minute, we only need to do the *locating* for the (IDs of the) triples added in the last minute.
+A large part of the cost of building the index for *B* is *locating* the (nearest or exact) IDs from *B* in the large vocabulary of *A*. However, for a sequence of rebuilds of *B* relative to the same index *A*, we can reuse the results of the last such *locating*. So if, for example, we rebuild *B* once every minute, we only need to do the *locating* for the (IDs of the) triples added in the last minute.
