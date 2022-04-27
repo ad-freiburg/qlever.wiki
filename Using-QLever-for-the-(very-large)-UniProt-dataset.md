@@ -27,7 +27,7 @@ for RDF in rdf.${DATE}/*.{owl,owl.xz,rdf,rdf.xz}; do \
 cat rdf2ttl.commands | parallel
 ```
 
-Most of these files use the following definition for the base prefix: `@prefix : <http://purl.uniprot.org/core/>'. However, four of these files use a different definition for the base prefix. I replaced them with a "proper" prefix definition as follows (this is very fast, since the respective files are small).
+Most of these files use the following definition for the base prefix: `@prefix : <http://purl.uniprot.org/core/>`. However, four of these files use a different definition for the base prefix. I replaced them with a "proper" prefix definition as follows (this is very fast, since the respective files are small).
 
 ```
 xzcat -f rdf.${DATE}/taxonomy-hierarchy.rdf.xz | ${XML2TTL} | sed 's/@prefix :/@prefix rdfs:/; s/:subClassOf/rdfs:subClassOf/' | xz -c > ttl.${DATE}/taxonomy-hierarchy.ttl.xz &
