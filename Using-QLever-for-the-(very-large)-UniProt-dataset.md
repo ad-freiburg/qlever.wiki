@@ -38,7 +38,7 @@ xzcat -f rdf.${DATE}/void.rdf | ${XML2TTL} | sed '/@prefix :/d' | xz -c > ttl.${
 
 # Compiling the QLever code
 
-I cloned the current QLever master (as of this writing, version from 20.04.2022) and merged a small PR specifically written for UniProt, which changes two settings in the code that cannot yet be changed via the command line. Namely, lower the maximum size for a literal kept in RAM (from 1024 to 128), and don't store any literal of the predicates `rdf:value` and `up:md5Checksum` in RAM. To install everything on the machine needed to compile QLever, simply execute all commands after `RUN` until the `RUN cmake ...` line in on of these [Dockerfiles](https://github.com/ad-freiburg/qlever/tree/master/Dockerfiles) (add `sudo`before every occurrence of `apt`, `apt-get`, `apt-add-repository`, and `tee`).
+I cloned the current QLever master (as of this writing, version from 20.04.2022) and merged a small PR specifically written for UniProt, which changes two settings in the code that cannot yet be changed via the command line. Namely, lower the maximum size for a literal kept in RAM (from 1024 to 128), and don't store any literal of the predicates `rdf:value` and `up:md5Checksum` in RAM. To install everything on the machine needed to compile QLever, simply execute all commands after `RUN` until the `RUN cmake ...` line in one of these [Dockerfiles](https://github.com/ad-freiburg/qlever/tree/master/Dockerfiles) (add `sudo`before every occurrence of `apt`, `apt-get`, `apt-add-repository`, and `tee`).
 
 ```
 git clone --recursive git@github.com:ad-freiburg/qlever.git
