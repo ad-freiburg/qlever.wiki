@@ -1,0 +1,9 @@
+The goal of the QLever Wiki is to provide information on the following aspects. A few articles are already there. For example, a page describing the basic design principles on QLever. Or a page with instructions for how to use QLever for the complete UniProt data (94 billion triples). We will add more pages in the coming months.
+
+1. The basic design principles of QLever
+2. How the QLever code is organized (for developers)
+3. Current differences to SPARQL 1.1 and possible workarounds
+4. Use of QLever for specific scenarios or datasets
+5. Planned developments
+
+**If you know C++ and you want to help us developing QLever further (there is still lots of exciting work to do), please let us know!**
