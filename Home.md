@@ -4,7 +4,7 @@ The goal of the QLever Wiki is to provide information on the following aspects. 
 
 1. The basic design principles of QLever
 2. How the QLever code is organized (for developers)
-3. Current differences to SPARQL 1.1 and possible workarounds
+3. Current deviations from the SPARQL 1.1 standard and possible workarounds
 4. Use of QLever for specific scenarios or datasets
 5. Planned developments
 
