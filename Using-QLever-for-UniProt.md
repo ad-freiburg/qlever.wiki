@@ -73,6 +73,37 @@ CACHE_MAX_SIZE_GB_SINGLE_ENTRY = 10
 CACHE_MAX_NUM_ENTRIES          = 100 
 ``` 
 
+Here is the `settings.json` I used:
+
+```
+{
+ "languages-internal": ["en"],
+  "prefixes-external": [
+    "<http://purl.uniprot.org/uniprot/",
+    "<http://purl.uniprot.org/uniparc/",
+    "<http://purl.uniprot.org/uniref/",
+    "<http://purl.uniprot.org/isoforms/",
+    "<http://purl.uniprot.org/range/",
+    "<http://purl.uniprot.org/position/",
+    "<http://purl.uniprot.org/refseq/",
+    "<http://purl.uniprot.org/embl-cds/",
+    "<http://purl.uniprot.org/EMBL",
+    "<http://purl.uniprot.org/PATRIC",
+    "<http://purl.uniprot.org/SEED",
+    "<http://purl.uniprot.org/gi",
+    "<http://rdf.ebi.ac.uk/resource",
+    "<http://purl.uniprot.org/SHA-384"
+  ],  
+  "locale": {
+          "language": "en",
+          "country": "US",
+          "ignore-punctuation": true
+  },  
+  "ascii-prefixes-only": true,
+  "num-triples-per-partial-vocab": 20000000
+}
+```
+
 Here are the stats (produced by `qlever index-stats`) of the index building on an AMD Ryzen 9 5900X PC (12 cores) with 128 GB of RAM:
 
 ```
