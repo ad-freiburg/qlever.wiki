@@ -22,15 +22,15 @@ Qlever uses several rules to decide what goes into the internal and what goes in
 
 # Performance impact
 
-It can make a huge performance difference whether elements of the vocabulary are internal or external. The exact times depend on which elements are accessed, where exactly they are stored in memory or on disk, and which parts of the external vocabulary are cached by the operating system. For the sake of example, let us assume a SPARQL query which produces a table with 10 million rows, one column each, where each element is an IRI or literal of size 100 bytes (so 1 GB of data in total). Let us also assume a standard PC with an average RAM access time of 100ns, and two scenarios for the disk: an HDD with an average access time of 5ms and a throughput rate of 100 MB / second, and an SSD with an average access time of 50µs and a throughout rate of 500 MB /seconds. In practice, there are then five scenarios: 
+It can make a huge performance difference whether elements of the vocabulary are internal or external. The exact times depend on which elements are accessed, where exactly they are stored in memory or on disk, and which parts of the external vocabulary are cached by the operating system. For the sake of example, let us assume a SPARQL query which produces a table with 10 million rows, one column each, where each element is an IRI or literal of size 100 bytes (so 1 GB of data in total). Let us also assume a standard PC with an average RAM access time of 100ns, and two scenarios for the disk: an HDD with an average access time of 5ms and a throughput rate of 250 MB / second, and an SSD with an average access time of 5µs and a throughout rate of 2 GB / second. In practice, there are then five scenarios: 
 
 1. All elements are in the internal vocabulary. Then the translation of IDs will take around 1 second (100 ns times 10 M plus the time needed for string allocation).
 
 2. All elements are in the external vocabulary, but that part of the external vocabulary has been accessed before and cached by the OS. Then the translation time will be similar as in the previous case.
 
-3. All the elements are in the external vocabulary, but they are right next to each other on disk. Then the translation will take around 4 seconds on HDD (1 GB divided by 250 MB / second) and around 2 seconds on SSD (1 GB divided by 500 MB / second).
+3. All the elements are in the external vocabulary, but they are right next to each other on disk. Then the translation will take around 4 seconds on HDD (1 GB divided by 250 MB / second) and around 0.5 seconds on SSD (1 GB divided by 2 GB / second).
 
-4. All the elements are in the external vocabulary, but at very different locations on disk (more than the default page size apart). Then the translation will take around 50.000 seconds ~ 14 hours on HDD (5ms times 10 M) and around 500 seconds ~ 8 minutes on SSD (50µs times 10 M).
+4. All the elements are in the external vocabulary, but at very different locations on disk (more than the default page size apart). Then the translation will take around 50.000 seconds ~ 14 hours on HDD (5ms times 10 M) and around 50 seconds on SSD (5µs times 10 M).
 
 5. The previous item describes the worst case. In practice, the elements will not be spread out maximally. The more of them are close to each other on disk, the closer the times will get to the times from Item 3. For example, if groups of ten element are stored next to each other on disk, the translation will be ten times faster than in the worst case.
 
