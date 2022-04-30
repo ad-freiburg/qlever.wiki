@@ -26,8 +26,6 @@ Qlever currently requires a `.` in places where it is not required in the SPARQL
 
 QLever does not yet support the `IN` keyword inside a `FILTER`, but you can always replace it with an equivalent `REGEX`. For example: https://qlever.cs.uni-freiburg.de/wikidata/IGe6yS . However, this is currently not very efficient because the REGEX FILTER is evaluated too early in the query processing. This can be fixed with an explicit hint as follows: https://qlever.cs.uni-freiburg.de/wikidata/nNBxvo . It's very efficient, if you can make do with a pure prefix matching `REGEX` as in https://qlever.cs.uni-freiburg.de/wikidata/FZ6sHB because prefix matches can be implemented using binary search in QLever.
 
-
-
-
+QLever currently only supports `GET` queries, no `POST` queries. That would be easy to add. If you need it urgently, please let us know or consider creating a suitable pull request yourself. The relevant code is in [util/HttpServer](https://github.com/ad-freiburg/qlever/tree/master/src/util/HttpServer).
 
 
