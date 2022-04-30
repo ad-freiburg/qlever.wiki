@@ -24,6 +24,8 @@ QLever does not yet support `FILTER` with arbitrary expressions. As a workaround
 
 Qlever currently requires a `.` in places where it is not required in the SPARQL standard. For example, before a `FILTER`.
 
+QLever does not yet support the `IN` keyword inside a `FILTER`, but you can always replace it with an equivalent `REGEX`. For example: https://qlever.cs.uni-freiburg.de/wikidata/IGe6yS . However, this is currently not very efficient because the REGEX FILTER is evaluated too early in the query processing. It's very efficient, if you can make do with a pure prefix matching `REGEX` as in https://qlever.cs.uni-freiburg.de/wikidata/FZ6sHB because prefix matches can be implemented using binary search in QLever.
+
 
 
 
