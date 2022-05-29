@@ -16,7 +16,9 @@ qlever download-data index index-stats
 
 Once the index has been built, you can start the server with `qlever start` (edit the Qleverfile to change the hostname or port).
 
-# Performance statistics (AMD Ryzen 9 5900X, 128 GB RAM, HDD Raid 5)
+# Performance statistics
+
+The following numbers are from a build on 28.05.2022, on a PC with an AMD Ryzen 9 5900X processor (12/24 cores), 128 GB RAM, and a Raid 5 HDD array.
 
 Downloading the data (limited by the bandwidth of Wikidata's servers):
 
