@@ -1,3 +1,4 @@
+# C++ Style Guidelines for QLever
 All C++ code that is added to QLever should obey to the following guidelines. The main goal of these guidelines are:
 * Reducing noise in code reviews
 * Making the QLever codebase more consistent
