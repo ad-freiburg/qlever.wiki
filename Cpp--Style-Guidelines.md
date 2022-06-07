@@ -23,4 +23,31 @@ The following guidelines are automatically checked by the CI via Github actions.
 ## Manually enforced guidelines
 The compliance with the following guidelines has to be checked during code review. Please make sure that your code is compliant with the guidelines before having it reviewed. Clearly mark all deliberate violations of the guidelines with an explanation.
 
-### **TODO** Continue here, and add as we go.
+### Naming of variables and types
+* Local variables and all functions are `camelCase`, e.g. `currentQuery`, `parseQuery()`, classes and types are `PascalCase`, e.g. `SparqlParser`, non-static member variables have a *trailing* underscore, e.g. `someMember_`.
+  * Allowed exception: Using `snake_case` if we want a function or type to have the same name as its counterpart in the STL to allow overloading/polymorphism with the STL. Example: `std::iterator_traits` among expects a member type `value_type` (should be `ValueType` according to our rules) for containers.
+  * **NOTE**: Most member variables currently have a leading `_underscore`, please help us transition to trailing `underscore_`s.
+  * **TODO**: What is the correct format for static member variables and (bad) global non-macro constants?
+* Names should consist of full words, e.g. `requestedVariable` instead of `reqVar`.
+  * Exception 1: Counter variables for loops can be named `i`, `j`, etc.
+  * Exception 2: The following words abbreviations can and should be used in variable names: `ptr` (instead of `pointer`, e.g. `requestPtr`), `num` (instead of `numberOf`, e.g. `numRequests`), **TODO** is `opt` for `optional` ok, we use them a lot?
+  * Variables that count something should start with `num`, e.g. `numCompletedRequests` instead of `completedRequests` or `completedRequestCounter`
+  * Boolean are prefixed with `is`, e.g. `isDescending`.
+
+### Style of Comments/Docstring/Exception messages/Log messages.
+* All of the above should consist of complete English sentences.
+* Comments, Docstrings and Exception messages end with a full stop `.` (seldom: a question mark `?`).
+* Log messages **do not** end with a full stop
+* Exception messages that might leak to the end user should include information about the concrete failure. Example:
+```
+// Compute the square root of `x`. Throws `std::out_of_range` on negative `x`.
+double sqrt(double x) {
+  if (x < 0) {
+    // The messages includes the faulty value of `x`.
+    // No full stop after log.
+    LOG(WARN) << "Trying to take the square root of negative number " << x << std::endl;
+    throw std::out_of_range(absl::StrCat("Cannot compute the square root of negative value ", x, ".)); 
+  }
+  return std::sqrt(x);
+}
+```
