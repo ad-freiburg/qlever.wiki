@@ -51,3 +51,35 @@ double sqrt(double x) {
   return std::sqrt(x);
 }
 ```
+### Classes and Structs
+### `class` vs `struct
+* Use `class` for classes with private data members where member functions are used to control data access and to enforce invariants.
+* Use `struct` for simple data containers with public data members
+* **TODO** Make this more explicit, and add examples. What about "hybrids", should they be disencouraged in general? 
+#### Order of elements in classes
+Members in classes should be defined in the following order:
+1. Type aliases, enums, inner classes.
+2. Static constant members.
+3. (Static mutable members should be avoided in general).
+4. Non-static data members (should be private by default).
+5. Public constructors and destructor.
+6. Other public member functions.
+7. Private constructors and other private member functions.
+
+### Templates and Generic Programming
+#### Use `typename` instead of `class` when declaring templates
+```
+// Not `<class A, class B>`
+template <typename A, typename B>
+void f(A a, B b);
+```
+#### Positioning of `requires`- constraints.
+* Constraints that only depend on the templated types are positioned right after their definition:
+```
+template<typename A, typename B> requires std::is_convertible_v<A, B>
+void f(A a, B b) // The requires clause could technically also stand here, but this is discouraged by this guideline.   
+{ /* ... */ }
+```
+
+# TODOS
+* Header guard (QLEVER_SOMETHING_FILENAME_H vs. #pragma once)
