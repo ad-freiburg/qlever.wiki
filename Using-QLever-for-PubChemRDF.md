@@ -271,8 +271,8 @@ $ du -h
 
 ## Indexing settings
 
-Example `pubchem.settings.json` (reduce the batch size if you run out of memory):
+Example `pubchem.settings.json`. The setting for `languages-internal` makes sure that all literals with a language tag are stored on disk (there are a lot of them). If the index builder runs out of memory with these settings, reduce the value for `num-triples-per-batch` further, for example, to `1000000`.
 
 ```
-{ "ascii-prefixes-only": false, "num-triples-per-batch": 10000000 }
+{ "languages-internal": [""], "ascii-prefixes-only": false, "num-triples-per-batch": 5000000 }
 ```
