@@ -1,6 +1,26 @@
 # Get the data
 
-Scripts for collecting compressed Turtle of PubChemRDF can be found in [Section 7](https://pubchemdocs.ncbi.nlm.nih.gov/rdf$_7) of the PubChemRDF documentation. The June 8, 2022, release storage size, excluding compound 2D/3D similarity triples, will be:
+Scripts for collecting compressed Turtle of PubChemRDF can be found in [Section 7](https://pubchemdocs.ncbi.nlm.nih.gov/rdf$_7) of the PubChemRDF documentation. The total size of the `.ttl.gz' files in the 2022-06-09 release (excluding the 2D/3D similarity triples) is 81 GB. See [1] for the sizes of the individual subdirectories.
+
+# Build the index
+
+As described in [Issue #711](https://github.com/ad-freiburg/qlever/issues/711), first compute the list of all prefixes contained in the `.ttl.gz` files. See [2] for the list of prefixes of the 2022-06-09 release.
+
+```for F in $(ls *.ttl.gz); do zcat -f $F | \grep ^@prefix; done | sort -u > pubchem.prefix-definitions```
+
+Then a QLever index can be built as follows:
+
+```ulimit -Sn 1048576; zcat -f pubchem.prefix-definitions $(ls *.ttl.gz) | IndexBuilderMain -F ttl -f - -i pubchem-test -s pubchem.settings.json```
+
+Use the following `pubchem.settings.json`. The setting for `languages-internal` makes sure that the (large number of) literals with a language tag are stored on disk and not in memory. The settings for `prefixes-external` makes sure that the (huge number of) objects of the `has-attribute` predicate are stored on disk and not in memory; see https://pubchem.ncbi.nlm.nih.gov/rest/rdf/compound/CID60823.html for an example. If the index builder runs out of memory with these settings, reduce the value for `num-triples-per-batch` further, for example, to `1000000`.
+
+```
+{ "languages-internal": [""], "prefixes-external": ["http://rdf.ncbi.nlm.nih.gov/pubchem/descriptor/"], "ascii-prefixes-only": false, "num-triples-per-batch": 5000000 }
+```
+
+# References
+
+[1] Size of the files in the subdirectories of the 2022-06-09 release of https://ftp.ncbi.nlm.nih.gov/pubchem/RDF (without `compound/nbr2d` and `compound/nbr3d`).
 
 ```
 $ du -h
@@ -31,9 +51,7 @@ $ du -h
 81G     .
 ```
 
-# Build the index
-
-[Issue #711](https://github.com/ad-freiburg/qlever/issues/711) describes a method for prepreprocessing the `.ttl.gz` files to extract all occurrences of `@prefix`. These need to be passed to the indexer before the triples. For the June 8, 2022 release, the list is:
+[2] Full list of prefixes of the 2022-06-09 release:
 
 ```
 @prefix bao:	<http://www.bioassayontology.org/bao#> .
@@ -269,10 +287,4 @@ $ du -h
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 ```
 
-## Indexing settings
 
-Example `pubchem.settings.json`. The setting for `languages-internal` makes sure that the (large number of) literals with a language tag are stored on disk and not in memory. The settings for `prefixes-external` makes sure that the (huge number of) objects of the `has-attribute` predicate are stored on disk and not in memory; see https://pubchem.ncbi.nlm.nih.gov/rest/rdf/compound/CID60823.html for an example. If the index builder runs out of memory with these settings, reduce the value for `num-triples-per-batch` further, for example, to `1000000`.
-
-```
-{ "languages-internal": [""], "prefixes-external": ["http://rdf.ncbi.nlm.nih.gov/pubchem/descriptor/"], "ascii-prefixes-only": false, "num-triples-per-batch": 5000000 }
-```
