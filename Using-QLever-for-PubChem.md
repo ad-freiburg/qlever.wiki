@@ -12,10 +12,10 @@ Then a QLever index can be built as follows:
 
 ```ulimit -Sn 1048576; zcat -f pubchem.prefix-definitions $(ls *.ttl.gz) | IndexBuilderMain -F ttl -f - -i pubchem-test -s pubchem.settings.json```
 
-Use the following `pubchem.settings.json`. The setting for `languages-internal` makes sure that the (large number of) literals with a language tag are stored on disk and not in memory. The settings for `prefixes-external` makes sure that the (huge number of) objects of the `has-attribute` predicate are stored on disk and not in memory; see https://pubchem.ncbi.nlm.nih.gov/rest/rdf/compound/CID60823.html for an example. If the index builder runs out of memory with these settings, reduce the value for `num-triples-per-batch` further, for example, to `1000000`.
+Use the following `pubchem.settings.json`. The setting for `languages-internal` makes sure that the (large number of) literals with a language tag are stored on disk and not in memory. The settings for `prefixes-external` makes sure that the (huge number of) objects of the `has-attribute` predicate are stored on disk and not in memory; see https://pubchem.ncbi.nlm.nih.gov/rest/rdf/compound/CID60823.html for an example. If the index builder runs out of memory with these settings, reduce the value for `num-triples-per-batch` further, for example, to `1000000` (one million).
 
 ```
-{ "languages-internal": [""], "prefixes-external": ["http://rdf.ncbi.nlm.nih.gov/pubchem/descriptor/"], "ascii-prefixes-only": false, "num-triples-per-batch": 5000000 }
+{ "languages-internal": [""], "prefixes-external": ["http://rdf.ncbi.nlm.nih.gov/pubchem/"], "ascii-prefixes-only": false, "num-triples-per-batch": 5000000 }
 ```
 
 # References
