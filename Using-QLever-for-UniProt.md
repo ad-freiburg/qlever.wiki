@@ -1,11 +1,11 @@
 Log of building QLever for the complete UniProt data, written by Hannah Bast on 27.04.2022
 
-# Obtaining and preparing the data
+# Obtaining and preparing the data (last updated 11.11.2022)
 
-I downloaded all RDF and OWL files from https://ftp.uniprot.org/pub/databases/uniprot/current_release/rdf as follows (at the time of the download, the files were from 17.11.2021).
+I downloaded all RDF and OWL files from https://ftp.uniprot.org/pub/databases/uniprot/current_release/rdf as follows (at the time of the download, the files were from 12.10.2022).
 
 ```
-DATE=2021-11-17
+DATE=2022-10-12
 curl -s https://ftp.expasy.org/databases/uniprot/current_release/rdf/RELEASE.meta4 \
   | sed 's/<metalink.*/<metalink>/' \
   | xmllint --xpath '/metalink/files/file/url[@location="ch"]/text()' - \
@@ -16,7 +16,7 @@ cat uniprot.download-urls.${DATE} \
   | while read URL; do wget --no-verbose -P rdf.${DATE} ${URL} 2>&1 | tee -a uniprot.${DATE}.download-log; done
 ```
 
-The total number of files was 659. I converted these files to compressed Turtle using `Apache Jena`and `GNU parallel` as follows (this takes over a day). The total file size of the resulting `ttl.xz` files was 633 GB.
+The total number of files with RDF data was 723, with a total size of 788 GB. I converted these files to compressed Turtle using `Apache Jena`and `GNU parallel` as follows (this takes over a day). The total file size of the resulting `ttl.xz` files was [11.17.2021: 633 GB].
 
 ```
 XML2TTL="apache-jena-3.17.0/bin/rdfxml --output=ttl 2> /dev/null"
@@ -38,7 +38,7 @@ xzcat -f rdf.${DATE}/void.rdf | ${XML2TTL} | sed '/@prefix :/d' | xz -c > ttl.${
 
 # Compiling the QLever code
 
-I cloned the current QLever master (as of this writing, version from 20.04.2022) and merged a small PR specifically written for UniProt, which changes two settings in the code that cannot yet be changed via the command line. Namely, lower the maximum size for a literal kept in RAM (from 1024 to 128), and don't store any literal of the predicates `rdf:value` and `up:md5Checksum` in RAM. To install everything on the machine needed to compile QLever, simply execute all commands after `RUN` until the `RUN cmake ...` line in one of these [Dockerfiles](https://github.com/ad-freiburg/qlever/tree/master/Dockerfiles) (add `sudo`before every occurrence of `apt`, `apt-get`, `apt-add-repository`, and `tee`).
+I cloned the current QLever master (as of this writing, version from 20.04.2022) and merged a small PR specifically written for UniProt, which changes two settings in the code that cannot yet be changed via the command line. Namely, lower the maximum size for a literal kept in RAM (from 1024 to 128), and don't store any literal of the predicates `rdf:value` and `up:md5Checksum` in RAM. To install everything on the machine needed to compile QLever, follow the instructions provided by the [qlever](https://github.com/ad-freiburg/qlever-control) script.
 
 ```
 git clone --recursive git@github.com:ad-freiburg/qlever.git
