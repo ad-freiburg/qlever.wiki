@@ -16,7 +16,7 @@ cat uniprot.download-urls.${DATE} \
   | while read URL; do wget --no-verbose -P rdf.${DATE} ${URL} 2>&1 | tee -a uniprot.${DATE}.download-log; done
 ```
 
-The total number of files with RDF data was 723, with a total size of 788 GB. I converted these files to compressed Turtle using `Apache Jena`and `GNU parallel` as follows (this takes over a day). The total file size of the resulting `ttl.xz` files was [11.17.2021: 633 GB].
+The total number of files with RDF data was 723, with a total size of 788 GB. I converted these files to compressed Turtle using `Apache Jena`and `GNU parallel` as follows (this takes over a day). The total file size of the resulting `ttl.xz` files was 702 GB.
 
 ```
 XML2TTL="apache-jena-3.17.0/bin/rdfxml --output=ttl 2> /dev/null"
@@ -27,14 +27,8 @@ for RDF in rdf.${DATE}/*.{owl,owl.xz,rdf,rdf.xz}; do \
 cat rdf2ttl.commands | parallel
 ```
 
-Most of these files use the following definition for the base prefix: `@prefix : <http://purl.uniprot.org/core/>`. However, four of these files use a different definition for the base prefix. I replaced them with a "proper" prefix definition as follows (this is very fast, since the respective files are small).
+Note that earlier versions of the UniProt RDF/XML files used inconsistent definitions for the base prefix [1]. This is no longer a problem, thanks to the UniProt team for the fix!
 
-```
-xzcat -f rdf.${DATE}/taxonomy-hierarchy.rdf.xz | ${XML2TTL} | sed 's/@prefix :/@prefix rdfs:/; s/:subClassOf/rdfs:subClassOf/' | xz -c > ttl.${DATE}/taxonomy-hierarchy.ttl.xz &
-xzcat -f rdf.${DATE}/uniparc-patents.rdf.xz | ${XML2TTL} | sed 's/@prefix :/@prefix schema:/; s/:mentions/schema:mentions/' | xz -c > ttl.${DATE}/uniparc-patents.ttl.xz &
-xzcat -f rdf.${DATE}/go-hierarchy.owl.xz | ${XML2TTL} | sed 's/@prefix :/@prefix rdfs:/; s/:subClassOf/rdfs:subClassOf/' | xz -c > ttl.${DATE}/go-hierarchy.ttl.xz &
-xzcat -f rdf.${DATE}/void.rdf | ${XML2TTL} | sed '/@prefix :/d' | xz -c > ttl.${DATE}/void.ttl.xz &
-```
 
 # Compiling the QLever code
 
@@ -145,4 +139,14 @@ Starting the QLever server in the background and waiting till it's ready (Ctrl+C
 2022-04-27 22:10:31.049	- INFO:  Only the PSO and POS permutation were loaded, SPARQL queries with predicate variables will therefore not work
 2022-04-27 22:10:31.049	- INFO:  Sorting random result tables to estimate the sorting performance of this machine ...
 2022-04-27 22:11:18.679	- INFO:  The server is ready
+```
+
+
+[1] In the 2021-11-17 version of the UniProt data, the base prefix was defined inconsistently in different files. Namely, it was defined as `: `@prefix : <http://purl.uniprot.org/core/>` in most files, but had a different definition in others. This is not forbidden, but confusing. For the indexing with QLever, we identified four files with an inconsistent definition of that prefix and fixed it as follows (this is very fast, since the respective files are small).
+
+```
+xzcat -f rdf.${DATE}/taxonomy-hierarchy.rdf.xz | ${XML2TTL} | sed 's/@prefix :/@prefix rdfs:/; s/:subClassOf/rdfs:subClassOf/' | xz -c > ttl.${DATE}/taxonomy-hierarchy.ttl.xz &
+xzcat -f rdf.${DATE}/uniparc-patents.rdf.xz | ${XML2TTL} | sed 's/@prefix :/@prefix schema:/; s/:mentions/schema:mentions/' | xz -c > ttl.${DATE}/uniparc-patents.ttl.xz &
+xzcat -f rdf.${DATE}/go-hierarchy.owl.xz | ${XML2TTL} | sed 's/@prefix :/@prefix rdfs:/; s/:subClassOf/rdfs:subClassOf/' | xz -c > ttl.${DATE}/go-hierarchy.ttl.xz &
+xzcat -f rdf.${DATE}/void.rdf | ${XML2TTL} | sed '/@prefix :/d' | xz -c > ttl.${DATE}/void.ttl.xz &
 ```
