@@ -1,6 +1,6 @@
-Log of building QLever for the complete UniProt data, written by Hannah Bast on 27.04.2022
+Instructions for building a QLever index for the complete UniProt data, written by Hannah Bast on 27.04.2022, last updated on 16.03.2023.
 
-# Obtaining and preparing the data (last updated 11.11.2022)
+# Obtaining and preparing the data
 
 I downloaded all RDF and OWL files from https://ftp.uniprot.org/pub/databases/uniprot/current_release/rdf as follows (at the time of the download, the files were from 12.10.2022).
 
@@ -32,71 +32,27 @@ Note that earlier versions of the UniProt RDF/XML files used inconsistent defini
 
 # Compiling the QLever code
 
-I cloned the current QLever master (as of this writing, version from 20.04.2022) and merged a small PR specifically written for UniProt, which changes two settings in the code that cannot yet be changed via the command line. Namely, lower the maximum size for a literal kept in RAM (from 1024 to 128), and don't store any literal of the predicates `rdf:value` and `up:md5Checksum` in RAM. To install everything on the machine needed to compile QLever, follow the instructions provided by the [qlever](https://github.com/ad-freiburg/qlever-control) script.
+Clone the current  QLever master and merge a small PR specifically written for UniProt, which changes two settings in the code that cannot yet be changed via the command line or settings file. Namely, lower the maximum size for a literal kept in RAM (from 1024 to 128), and don't store any literals of the predicates `rdf:value` and `up:md5Checksum` in RAM. These settings are crucial, otherwise your index build will run out of RAM.
 
 ```
-git clone --recursive git@github.com:ad-freiburg/qlever.git
+git clone --recursive git@github.com:ad-freiburg/qlever
 cd qlever
-git pull joka921:only-changes-for-uniprot
-mkdir build
-cd build
-cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER="g++-11" -DLOGLEVEL=INFO -DUSE_PARALLEL=true -GNinja ..
-ninja
-export PATH=$PATH:$(pwd)
+git merge origin/uniprot-settings
+docker build -t qlever.uniprot .
 ```
+
+To compile natively (without *docker*), follow the instructions provided by the [qlever](https://github.com/ad-freiburg/qlever-control) script when typing `qlever install-binaries`.
 
 # Building the QLever index
 
-I used the [qlever script](https://github.com/ad-freiburg/qlever-control) with the following Qleverfile (showing only the relevant sections), by simply typing `qlever index` in the directory with the UniProt data, as prepared above.
+Use the [qlever script](https://github.com/ad-freiburg/qlever-control) with the preconfigured [Qleverfile for UniProt](https://github.com/ad-freiburg/qlever-control/blob/main/Qleverfiles/Qleverfile.uniprot) as follows. The first command downloads the `Qleverfile`, the second command builds the index.
 
 ```
-# Docker settings
-USE_DOCKER       = 0
-
-# Indexer settings
-DB               = uniprot.full
-RDF_FILES        = ttl.2021-11-17/*.ttl.xz
-CAT_FILES        = "( ls ${RDF_FILES} | while read TTL; do xzcat \${TTL} | head -50 | grep ^@prefix; done | sort -u && ls ${RDF_FILES} | while read TTL; do xzcat \$TTL | grep -v ^@prefix; done )"
-PSO_AND_POS_ONLY = 1
-STXXL_MEMORY_GB  = 80
-
-# Server settings
-MEMORY_FOR_QUERIES             = 80
-CACHE_MAX_SIZE_GB              = 50
-CACHE_MAX_SIZE_GB_SINGLE_ENTRY = 10
-CACHE_MAX_NUM_ENTRIES          = 100 
-``` 
-
-Here is the `settings.json` I used:
-
+. qlever uniprot
+qlever index
 ```
-{
- "languages-internal": ["en"],
-  "prefixes-external": [
-    "<http://purl.uniprot.org/uniprot/",
-    "<http://purl.uniprot.org/uniparc/",
-    "<http://purl.uniprot.org/uniref/",
-    "<http://purl.uniprot.org/isoforms/",
-    "<http://purl.uniprot.org/range/",
-    "<http://purl.uniprot.org/position/",
-    "<http://purl.uniprot.org/refseq/",
-    "<http://purl.uniprot.org/embl-cds/",
-    "<http://purl.uniprot.org/EMBL",
-    "<http://purl.uniprot.org/PATRIC",
-    "<http://purl.uniprot.org/SEED",
-    "<http://purl.uniprot.org/gi",
-    "<http://rdf.ebi.ac.uk/resource",
-    "<http://purl.uniprot.org/SHA-384"
-  ],  
-  "locale": {
-          "language": "en",
-          "country": "US",
-          "ignore-punctuation": true
-  },  
-  "ascii-prefixes-only": true,
-  "num-triples-per-partial-vocab": 20000000
-}
-```
+
+If you want to use your natively compiled code, set `USE_DOCKER = false` in the `Qleverfile`. If you want to build all six permutations instead of just PSO and POS (which are enough for almost all queries), set `PSO_AND_POS_ONLY = false` in the `Qleverfile` (or remove the whole line with that variable, since the default is to build all six permutations).
 
 Here are the stats (produced by `qlever index-stats`) of the index building on an AMD Ryzen 9 5900X PC (12 cores) with 128 GB of RAM:
 
@@ -120,25 +76,10 @@ TOTAL index build time  :  85.3 h
 
 # Starting the server
 
-In the same directory, just type `qlever start`. The server is then up in 1.5 minutes.
+In the same directory, just type the following. The server is then up in 1.5 minutes.
 
 ```
-Executing "start":
-
-ServerMain -i uniprot.full -j 8 -m 80 -c 50 -e 10 -k 100 -p 7018 --only-pso-and-pos-permutations --no-patterns > uniprot.full.server-log.txt &
-
-Starting the QLever server in the background and waiting till it's ready (Ctrl+C will not kill it) ...
-
-2022-04-27 22:09:39.036	- INFO:  QLever Server, compiled on Apr 20 2022 06:31:01
-2022-04-27 22:09:39.036	- INFO:  Initializing server ...
-2022-04-27 22:09:39.052	- INFO:  Reading internal vocabulary from file uniprot.full.vocabulary.internal ...
-2022-04-27 22:10:30.999	- INFO:  Done, number of words: 2,008,006,445
-2022-04-27 22:10:30.999	- INFO:  Number of words in external vocabulary: 22,214,545,863
-2022-04-27 22:10:31.024	- INFO:  Registered PSO permutation: #relations = 268, #blocks = 178,835, #triples = 93,713,158,653
-2022-04-27 22:10:31.049	- INFO:  Registered POS permutation: #relations = 268, #blocks = 178,835, #triples = 93,713,158,653
-2022-04-27 22:10:31.049	- INFO:  Only the PSO and POS permutation were loaded, SPARQL queries with predicate variables will therefore not work
-2022-04-27 22:10:31.049	- INFO:  Sorting random result tables to estimate the sorting performance of this machine ...
-2022-04-27 22:11:18.679	- INFO:  The server is ready
+qlever start
 ```
 
 
