@@ -1,3 +1,5 @@
+** This page is outdated. In the meantime, there is a proof-of-concept implementation for SPARQL Update in https://github.com/ad-freiburg/qlever/pull/916 . It will be integrated into QLever over the next months. **
+
 QLever currently does not support [SPARQL 1.1 Update](https://www.w3.org/TR/sparql11-update/) operations. However, we plan to do so, and this document outlines the implementation plan. To understand this document, you should understand [QLever's basic architecture](https://github.com/ad-freiburg/qlever/wiki/Basic-Terminology-and-Design-Principles), in particular, the basic index data structures (QLever's "permutations") and how QLever internally maps each IRI or literal to a unique ID (QLever's "internal and external vocabulary"). As it turns out, the following ideas are also relevant for an efficient implementation of [SPARQL 1.1 Federated Query](https://www.w3.org/TR/sparql11-federated-query/).
 
 # Two indexes A and B
