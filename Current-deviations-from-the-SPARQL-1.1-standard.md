@@ -19,17 +19,23 @@ At the end of this section, we also list features that used to be in one of thes
 
 # 2. SPARQL 1.1 features that could be added in a day's work
 
-**Feature:** QLever does not yet support most built-in functions as defined in [Section 9.8 of the SPARQL standard, grammar rule [121]](https://www.w3.org/TR/sparql11-query/#sparqlGrammar).   
-**Solution:**: The built-in functions `STR`, `STRLEN`, `DAY`, `MONTH`, `YEAR`, and `RAND` are already implemented, see [PR #793](https://github.com/ad-freiburg/qlever/pull/793). Using these as template, it is now easy to implement more functions.
+**Feature:** Most built-in functions, as defined in [Section 9.8 of the SPARQL standard, grammar rule [121]](https://www.w3.org/TR/sparql11-query/#sparqlGrammar)), are implemented by now; see the last section below. There are still a few more esoteric ones missing, like `UUID`, and also a few simples ones, like `isIRI` or `isLITERAL`.<BR>
+**Solution:** Let us know (by opening an issue) if you need one of the missing functions urgently. Or consider adding a PR, which implements it, yourself. You can use [PR #1047](https://github.com/ad-freiburg/qlever/pull/1047), or one of the other PRs that implement built-in function and are listed below, as a template. It's relatively easy and schematic.
 
 # 3. SPARQL 1.1 features that require more work (days to weeks)
 
-**Feature:** QLever currently does not support `SPARQL 1.1 Update` operations.  
-**Solution:** In principle, `UPDATE` operations can be simulated using the (by now implemented) `SERVICE` clause by having two additional indexes (one with the added triples and one with the subtracted triples) and for each triple pattern in the query, query the original index as well as each of these indexes via a `SERVICE` clause. When the additional indexes are small (millions of triples), they can be periodically rebuilt every few seconds. Moreover, this solution allows a choice between just asking the original index (maximum efficiency, rebuilt daily, so slightly out of date) or the original index plus the added indexes (up to date results, but slightly slower).
-
-[Another idea for implementing `SPARQL 1.1 Update` is described on this page](https://github.com/ad-freiburg/qlever/wiki/QLever-support-for-SPARQL-1.1-Update).
+**Feature:** QLever currently does not support `SPARQL 1.1 Update` operations.<BR>
+**Solution:** [PR #916](https://github.com/ad-freiburg/qlever/pull/916) implements a proof of concept for `SPARQL 1.1 Update` that works with the QLever version at that time (June 2023). It remains to integrate this into our current master and test it extensively. It is on our short list for the next months.
 
 # Features that used to be missing, but were added in the meantime
+
+SOLVED by [PR #1128](https://github.com/ad-freiburg/qlever/pull/1123): Add built-in function `ENCODE_FOR_URI`. 
+
+SOLVED by [PR #1116](https://github.com/ad-freiburg/qlever/pull/1116): Add built-in functions `HOURS`, `MINUTES`, and `SECONDS`. 
+
+SOLVED by [PR #1057](https://github.com/ad-freiburg/qlever/pull/1057), [PR #1060](https://github.com/ad-freiburg/qlever/pull/1060), [PR #1065](https://github.com/ad-freiburg/qlever/pull/1065), [PR #1070](https://github.com/ad-freiburg/qlever/pull/1070), [PR #1074](https://github.com/ad-freiburg/qlever/pull/1065), [PR #1085](https://github.com/ad-freiburg/qlever/pull/1085): Add builtin-functions `SUBSTR`, `UCASE`, `LCASE`, `STRSTARTS`, `STRENDS`, `STRBEFORE`, `STRAFTER`, `CONTAINS`, `IF`, `COALESCE`, `CONCAT`, and `REPLACE`.
+
+SOLVED by [PR #1047](https://github.com/ad-freiburg/qlever/pull/1047): Add math functions `log`, `exp`, `sqrt`, `sin`, `cos`, `tan`.
 
 SOLVED by [PR #793](https://github.com/ad-freiburg/qlever/pull/793): Support the `SERVICE` clause. This required a variety of deeper changes, namely code for communicating with a remote server via `HTTP` or `HTTPS` (#823 and #900), as well as code for dealing with entities that are not contained in the vocabulary of the original index (#820, #822, #838, and #880). See the commit message of PR #793 for the restrictions.
 
