@@ -8,14 +8,14 @@ At the end of this section, we also list features that used to be in one of thes
 
 # SPARQL 1.1 features that are not yet implemented, but have an easy workaround
 
-**Feature:** QLever does not yet support `FILTER NOT EXISTS`.  
+**Feature:** QLever does not yet support `FILTER NOT EXISTS`.<BR>
 **Workaround:** For most queries, this is exactly equivalent to `MINUS`. The subtle differences are explained [in the SPARQL 1.1 standard](https://www.w3.org/TR/sparql11-query/#neg-notexists-minus).
 
-**Feature:** QLever does not yet support the `IN` or `NOT IN` keyword inside a `FILTER`.  
+**Feature:** QLever does not yet support the `IN` or `NOT IN` keyword inside a `FILTER`.<BR>
 **Workaround:** You can replace it with an equivalent `VALUES` clause. For example, instead of `FILTER (?country_label IN ("Germany"@en, "France"@en, "Norway"@en))`, write `VALUES ?country_label { "Germany"@en "France"@en "Norway"@en }`. Here is an [example query](https://qlever.cs.uni-freiburg.de/wikidata/2BlKlk).
 
-**Feature:** QLever only partially supports adding new words to the vocabulary.
-**Workaround:** See [Issue #1242](https://github.com/ad-freiburg/qlever/issues/1242) for an explanation of the problem and a workaround.
+**Feature:** QLever supports new entities or literal in a query (for example, `"this string was probably not in the input data"@en`) only to a limited extent.<BR>
+**Workaround:** See [Issue #1242](https://github.com/ad-freiburg/qlever/issues/1242) for an explanation of the limitation and a workaround.
 
 # 2. SPARQL 1.1 features that could be added in a day's work
 
