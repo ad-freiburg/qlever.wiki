@@ -14,8 +14,8 @@ At the end of this section, we also list features that used to be in one of thes
 **Feature:** QLever does not yet support the `IN` or `NOT IN` keyword inside a `FILTER`.  
 **Workaround:** You can replace it with an equivalent `VALUES` clause. For example, instead of `FILTER (?country_label IN ("Germany"@en, "France"@en, "Norway"@en))`, write `VALUES ?country_label { "Germany"@en "France"@en "Norway"@en }`. Here is an [example query](https://qlever.cs.uni-freiburg.de/wikidata/2BlKlk).
 
-**Feature:** QLever does not yet support the `BOUND` function.  
-**Workaround:** You can easily simulate the condition `BOUND(?x)` by writing `?x <= "<Z"`. This works because, internally in QLever, the undefined value is larger than any "real" value and IRIs usually start with `<http...`, which is lexicographically smaller than `"<Z"`.
+**Feature:** QLever only partially supports adding new words to the vocabulary.
+**Workaround:** See [Issue #1242](https://github.com/ad-freiburg/qlever/issues/1242) for an explanation of the problem and a workaround.
 
 # 2. SPARQL 1.1 features that could be added in a day's work
 
@@ -28,6 +28,8 @@ At the end of this section, we also list features that used to be in one of thes
 **Solution:** [PR #916](https://github.com/ad-freiburg/qlever/pull/916) implements a proof of concept for `SPARQL 1.1 Update` that works with the QLever version at that time (June 2023). It remains to integrate this into our current master and test it extensively. It is on our short list for the next months.
 
 # Features that used to be missing, but were added in the meantime
+
+SOLVED  by [PR #1184](https://github.com/ad-freiburg/qlever/pull/1184): Add built-in functions `isIRI`, `isBlank`, `isLiteral`, `isNumeric`, `bound`.
 
 SOLVED by [PR #1128](https://github.com/ad-freiburg/qlever/pull/1123): Add built-in function `ENCODE_FOR_URI`. 
 
