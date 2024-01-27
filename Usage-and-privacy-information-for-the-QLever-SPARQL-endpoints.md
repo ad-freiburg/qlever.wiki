@@ -12,7 +12,7 @@ We currently store standard Apache logs (containing IP addresses), which are del
 
 # Idiosyncrasies
 
-QLever is in very active development. We are striving for full SPARQL 1.1 compliance and we are almost there. Here is [a list of the remaining differences to the SPARQL 1.1 standard and how can work around them](https://github.com/ad-freiburg/qlever/wiki/Current-deviations-from-the-SPARQL-1.1-standard). Here is an [overview of the differences between the QLever SPARQL endpoint for Wikidata and the Wikidata Query Service (WDQS)](https://github.com/ad-freiburg/qlever/wiki/Differences-between-QLever's-Wikidata-SPARQL-endpoint-and-the-Wikidata-Query-Service-(WDQS)).
+QLever is in very active development. We are striving for full SPARQL 1.1 compliance and we are almost there. Here is [a list of the remaining differences to the SPARQL 1.1 standard and how you can work around them](https://github.com/ad-freiburg/qlever/wiki/Current-deviations-from-the-SPARQL-1.1-standard). Here is an [overview of the differences between the QLever SPARQL endpoint for Wikidata and the Wikidata Query Service (WDQS)](https://github.com/ad-freiburg/qlever/wiki/Differences-between-QLever's-Wikidata-SPARQL-endpoint-and-the-Wikidata-Query-Service-(WDQS)).
 
 # Errors
 
