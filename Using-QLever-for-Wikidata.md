@@ -2,69 +2,53 @@ Setting up a QLever instance for a fresh copy of the complete Wikidata is very e
 
 # Prerequisites
 
-You need a machine with 64 GB of RAM and 2 TB of disk space (HDD or SSD are both fine), so nothing special. The instructions in the next section assume that you have installed the [qlever script](https://github.com/ad-freiburg/qlever-control) and that it's in your path. Concerning the QLever binaries, you can either compile them yourself following the instructions from `qlever help-install` or you can set `USE_DOCKER = true` in the Qleverfile produced by `. qlever wikidata` below.
+You need a machine with at least 32 GB of RAM (better 64 GB) and 2 TB of disk space (SSD is best, but HDD also works). Download the [qlever script](https://github.com/ad-freiburg/qlever-control) and follow the simple instructions given on that page. Once you downloaded the script and started it, it is largely self-explanatory.
 
 # Get the data and build the index
 
-The following three lines (1) create an empty directory (you can pick any name) and go there, (2) create a `Qleverfile` tailored for Wikidata, and (3) download the latest version of Wikidata and build a QLever index for it. If the data is already in the directory, just do `qlever index`. The action `index-stats` just shows some statistics.
+The following commands create a `Qleverfile` (QLever's config file for everything) for Wikidata, downloads the dataset (aroung 100 GB compressed), load the data into QLever (aka builds an index), starts the server, and starts the UI and enables fast autocompletion (if you want that).
 
 ```
-mkdir wikidata-latest && cd wikidata-latest
-. qlever wikidata
-qlever download-data index index-stats
+mkdir wikidata && cd wikidata
+qlever setup-config wikidata
+qlever get-data
+qlever index
+qlever start
+qlever ui
+qlever autocompletion-warmup
 ```
-
-Once the index has been built, you can start the server with `qlever start` (edit the Qleverfile to change the hostname or port).
 
 # Performance statistics
 
-The following numbers are from a build on 28.05.2022, on a PC with an AMD Ryzen 9 5900X processor (12/24 cores), 128 GB RAM, and a Raid 5 HDD array.
-
-Downloading the data (limited by the bandwidth of Wikidata's servers):
+The following statistics on the data loading (= index building) time and index size are from a build on 21.01.204, on a PC with an AMD Ryzen 9 5900X processor (16 cores), 128 GB RAM, and 7.3 TB of NVMe SSD space.
 
 ```
-wget https://dumps.wikimedia.org/wikidatawiki/entities/latest-all.ttl.bz2 https://dumps.wikimedia.org/wikidatawiki/entities/latest-lexemes.ttl.bz2
+Parse input             :   1.4 h
+Build vocabularies      :   0.4 h
+Convert to global IDs   :   0.2 h
+Permutation SPO & SOP   :   0.6 h
+Permutation OSP & OPS   :   0.9 h
+Permutation PSO & POS   :   0.9 h
 
-latest-all.ttl.bz2       100%[================================================>]  88.28G  4.69MB/s  in 5h 48m  
-latest-lexemes.ttl.bz2   100%[================================================>] 312.72M  4.58MB/s  in 68s     
-
-Downloaded: 2 files, 89G in 5h 49m 38s (4.32 MB/s)
+TOTAL index build time  :   4.4 h
 ```
 
-Total index build time, according to `qlever index-stats`:
-
 ```
-Parse input             :   3.4 h
-Build vocabularies      :   2.3 h
-Convert to global IDs   :   1.4 h
-PSO & POS permutations  :   3.3 h
-SPO & SOP permutations  :   2.1 h
-OSP & OPS permutations  :   1.7 h
-
-TOTAL index build time  :  14.3 h
-```
-
-Disk usage, according to `qlever disk-usage`:
-
-```
-34G	wikidata-latest.index.ops
-95G	wikidata-latest.index.ops.meta
-33G	wikidata-latest.index.osp
-95G	wikidata-latest.index.osp.meta
-15G	wikidata-latest.index.patterns
-53G	wikidata-latest.index.pos
-61G	wikidata-latest.index.pso
-34G	wikidata-latest.index.sop
-84G	wikidata-latest.index.sop.meta
-35G	wikidata-latest.index.spo
-84G	wikidata-latest.index.spo.meta
-4.0K	wikidata-latest.meta-data.json
-8.0K	wikidata-latest.prefixes
-146G	wikidata-latest.vocabulary.external
-36G	wikidata-latest.vocabulary.external.idsAndOffsets.mmap
-26G	wikidata-latest.vocabulary.internal
-823G	total
-
-313M	latest-lexemes.ttl.bz2
-89G	latest-all.ttl.bz2
+54G	wikidata.index.ops
+108G	wikidata.index.ops.meta
+51G	wikidata.index.osp
+108G	wikidata.index.osp.meta
+2.8G	wikidata.index.patterns
+72G	wikidata.index.pos
+2.3M	wikidata.index.pos.meta
+73G	wikidata.index.pso
+2.3M	wikidata.index.pso.meta
+39G	wikidata.index.sop
+94G	wikidata.index.sop.meta
+41G	wikidata.index.spo
+94G	wikidata.index.spo.meta
+206G	wikidata.vocabulary.external
+54G	wikidata.vocabulary.external.idsAndOffsets.mmap
+908K	wikidata.vocabulary.internal
+992G	total
 ```
