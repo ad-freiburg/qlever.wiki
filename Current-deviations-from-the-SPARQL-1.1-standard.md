@@ -19,8 +19,8 @@ At the end of this section, we also list features that used to be in one of thes
 
 # 2. SPARQL 1.1 features that could be added in a day's work
 
-**Feature:** Most built-in functions, as defined in [Section 9.8 of the SPARQL standard, grammar rule [121]](https://www.w3.org/TR/sparql11-query/#sparqlGrammar)), are implemented by now; see the last section below. There are still a few more esoteric ones missing, like `UUID`, and also a few simples ones, like `isIRI` or `isLITERAL`.<BR>
-**Solution:** Let us know (by opening an issue) if you need one of the missing functions urgently. Or consider adding a PR, which implements it, yourself. You can use [PR #1047](https://github.com/ad-freiburg/qlever/pull/1047), or one of the other PRs that implement built-in function and are listed below, as a template. It's relatively easy and schematic.
+**Feature:** Most built-in functions, as defined in [Section 9.8 of the SPARQL standard, grammar rule [121]](https://www.w3.org/TR/sparql11-query/#sparqlGrammar)), are implemented by now; see the last section below. There are still a few more esoteric ones missing, like `UUID`.<BR>
+**Solution:** Let us know (by opening an issue) if you need one of the missing functions urgently. Or consider adding a PR, which implements it, yourself. You can use [PR #1047](https://github.com/ad-freiburg/qlever/pull/1047), or one of the other PRs that implement a built-in function and are listed below, as a template. It's relatively easy and schematic.
 
 # 3. SPARQL 1.1 features that require more work (days to weeks)
 
