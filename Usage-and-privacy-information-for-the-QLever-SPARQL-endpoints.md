@@ -1,4 +1,4 @@
-Here is some basic usage and privacy information for the SPARQL endpoints at https://qlever.cs.uni-freiburg.de, in particular, for the SPARQL endpoint for Wikidata: https://qlever.cs.uni-freiburg.de/wikidata
+Here is some basic usage and privacy information for the SPARQL endpoints at https://qlever.cs.uni-freiburg.de, in particular, for the Wikidata SPARQL endpoint at https://qlever.cs.uni-freiburg.de/wikidata.
 
 # Usage information
 
