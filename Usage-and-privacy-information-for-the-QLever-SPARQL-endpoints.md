@@ -16,7 +16,7 @@ QLever is in very active development. We are striving for full SPARQL 1.1 compli
 
 # Issues
 
-When you encounter an error or an unexpected query result, first check whether the error is on your side (in our experience, that is the most frequent case), or whether you ran into a missing feature that is already listed on https://github.com/ad-freiburg/qlever/wiki/Current-deviations-from-the-SPARQL-1.1-standard (typically with a workaround) or an idiosyncrasy of QLever or the WDQS, as described on https://github.com/ad-freiburg/qlever/wiki/Differences-between-QLever's-Wikidata-SPARQL-endpoint-and-the-Wikidata-Query-Service-(WDQS). The "Analysis" button can help you to understand, how QLever processed your query and which part took how long. If you can't figure out a problem on your own or if you think you hit a bug, you are welcome to open an issue on https://github.com/ad-freiburg/qlever/issues.
+When you encounter an error or an unexpected query result, first check whether the error is on your side (in our experience, that is the most frequent case), or whether you ran into a missing feature or idiosyncrasy as listed in the previous section (typically with a workaround). The "Analysis" button can help you to understand, how QLever processed your query and which part took how long. If you can't figure out a problem on your own or if you think you hit a bug, you are welcome to open an issue on https://github.com/ad-freiburg/qlever/issues.
 
 
 
