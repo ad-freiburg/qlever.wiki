@@ -17,8 +17,8 @@ At the end of this section, we also list features that used to be in one of thes
 **Feature:** QLever supports new entities or literal in a query (for example, `"this string was probably not in the input data"@en`) only to a limited extent.<BR>
 **Workaround:** See [Issue #1242](https://github.com/ad-freiburg/qlever/issues/1242) for an explanation of the limitation and a workaround.
 
-**Feature:** QLever does not yet support `[]` in a SPARQL query (blank node).<BR>
-**Workaround:** Just replace each `[]` by a dummy variable. See [Issue #1278](https://github.com/ad-freiburg/qlever/issues/1278) for an example.
+**Feature:** QLever does not yet support `[]` in a SPARQL query (anonymous blank node).<BR>
+**Workaround:** Just replace each `[]` with a dummy variable that is not used anywhere else in the query. See [Issue #1278](https://github.com/ad-freiburg/qlever/issues/1278) for an example.
 
 # 2. SPARQL 1.1 features that could be added in a day's work
 
