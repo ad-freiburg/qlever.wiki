@@ -43,3 +43,38 @@ SO - Sequence types and features ontology,so,http://purl.obolibrary.org/obo/so.o
 UO - Units of measurement ontology,uo,http://purl.obolibrary.org/obo/uo.owl,uo.rdf
 EOT
 ```
+
+# Basic properties and peculiarities of the PubChem RDF data
+
+## Compounds, substances, bioassasys
+
+The PubChem data is about three central kind of entities:
+
+1. A *compound* is an abstract chemical structure, for example: compound:CID2244 (acetyl-salicylic acid)
+2. A *substance* is a concrete materialization of a compound, for example: substance:SID24890623 (a particular edition of Aspirin)
+3. A *bioassay* is an analytical method for measuring the effect of a substance on living matter
+
+## Names of compounds and substances
+
+*TLDR: There is no "canonical" name, neither for compounds nor for substances; each compound can have many substances; each substance can have many different kinds of names; each substance can even have multiple names of the same kind; some compounds are related to entities from other ontologies*
+
+Compounds are related to substances via the predicate `sio:CHEMINF_000477` (has normalized counterpair), for example `substance:SID24890623 sio:CHEMINF_000477 compound:CID2244`
+
+For each substance, there are different kinds of names, for example, `sio_CHEMINF_000339` (molecular entity name) or `sio_CHEMINF_000476` (chemical database identifier) or `sio:CHEMINF_000561` (drug trade name). That way, even a single compound can have hundreds of names and synonyms, for example https://qlever.cs.uni-freiburg.de/pubchem/PAlJvI (all names/synonyms of Diclofenac) or https://qlever.cs.uni-freiburg.de/pubchem/7TwZLX (same, grouped by kind of name/synonym).
+
+To get a particular kind of name of a particular substance do `substance:SID24890623 sio:SIO_000008 [ rdf:type sio:CHEMINF_000339 ; sio:SIO_000300 ?name ]`, where the intermediate node is called a "synonym".
+
+Some compounds are related to entities from other ontologies via `rdf:type` or `closeMatch`. For example, `compound:CID2244 rdf:type obo:CHEBI_15365` (where `obo:CHEBI_15365` is the identifier for acetylsalicylic acid in the ChEBI dictionary = Chemical Entities of Biological Interest) or `compound:CID2244 skos:closeMatch wd:Q18216` (where `wd:Q18216` is the identifier for Aspirin in Wikidata).
+
+
+## Properties
+
+*TLDR: Most properties in PubChem are not expressed via a single predicate, but via multiple predicates and entities*
+
+The various chemical properties of a compound are realized via the generic predicate `sio:SIO_000008` (has attribute) and a mediator node. For example, molecular weight is realized as follows, using the specific `sio:CHEMINF_000334` (molecular weight) and the generic `sio:SIO_000300` (has value)
+
+```
+?compound sio:SIO_000008 [
+  rdf:type sio:CHEMINF_000334 ;
+  sio:SIO_000300 ?value ]
+```
