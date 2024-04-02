@@ -9,14 +9,14 @@ All evaluations (of all engines) were run on an AMD Ryzen 9 7950X with 16 cores,
 The [DBLP dataset](https://dblp.org/rdf/dblp.ttl.gz), version
 02.04.2024 (1.7 GB compressed, 390 million triples, 68 predicates, see this [SPARQL endpoint](https://qlever.cs.uni-freiburg.de/dblp)).
 
-The following table compares loading time (in seconds), loading speed (million triples per second), and index size (in Gigabytes).
+The following table compares loading time (in seconds), loading speed (million triples per second), and index size (in Gigabytes). The last column shows the average query time for the small benchmark detailed in the next section
 
-| SPARQL engine | Loading time | Loading speed | Index size |
-|:--------------|:-------------|:--------------|:-----------|
-| Apache Jena   |        2392s |       0.2 M/s |      42 GB |
-| Oxigraph      |         640s |       0.6 M/s |      67 GB |
-| Virtuoso      |         561s |       0.7 M/s |      13 GB |
-| QLever        |         231s |       1.7 M/s |       8 GB |
+| SPARQL engine | Loading time | Loading speed | Index size | Avg. query time |
+|:--------------|:-------------|:--------------|:-----------|:----------------|
+| Apache Jena   |        2392s |       0.2 M/s |      42 GB |             69s |
+| Oxigraph      |         640s |       0.6 M/s |      67 GB |             93s |
+| Virtuoso      |         561s |       0.7 M/s |      13 GB |            2.2s |
+| QLever        |         231s |       1.7 M/s |       8 GB |            0.7s |
 
 The following table compares query processing times on six queries from the "Examples" of https://qlever.cs.uni-freiburg.de/dblp. The queries were selected for their variety (see the "Comment" column), not to make a particular engine look particularly good or bad. For each engine, the query times were measured after emptying the disk cache with `sudo bash -c "sync; sleep 5; echo 3 > /proc/sys/vm/drop_caches"` and starting the respective server from scratch. For QLever, its internal cache was cleared after each query (this makes it harder for QLever). For the other engines, no such precautions were taken. There was no significant (IO-heavy or CPU-heavy) activity on the machine during the evaluation. The > in one the table cells below indicates that Virtuoso, [due to an internal limitation](https://github.com/openlink/virtuoso-opensource/issues/700), downloaded only 1,048,576 of the around 7M results for the respective query.
 
