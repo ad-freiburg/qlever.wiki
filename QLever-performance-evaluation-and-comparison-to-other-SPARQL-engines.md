@@ -38,10 +38,10 @@ The following is a performance comparison of four SPARQL endpoints for Wikidata 
 
 | Wikidata SPARQL endpoint                             | query time <= 1.0s  | (1.0s, 5.0s] | > 5.0s | failed | avg. query time | median query time |
 |:-----------------------------------------------------|:--------------------|:-------------|:-------|:-------|:----------------|:------------------|
-| [Wikidata Query Service](https://query.wikidata.org) |  36% of the queries |   20% |    23% |    21% |           6.98s |             2.47s |
-| [QLever](https://qlever.cs.uni-freiburg.de/wikidata) |  78% of the queries |   11% |     9% |     2% |           1.38s |             0.24s |
-| [Virtuoso](https://wikidata.demo.openlinksw.com)     |  54% of the queries |   15% |    20% |    11% |           4.11s |             0.74s |
-| [MilleniumDB](https://wikidata.imfd.cl)              |  12% of the queries |   22% |    11% |    55% |           6.05s |      > 50% failed |
+| [Wikidata Query Service](https://query.wikidata.org) |  36% of all queries |          20% |    23% |    21% |           6.98s |             2.47s |
+| [QLever](https://qlever.cs.uni-freiburg.de/wikidata) |  78% of all queries |          11% |     9% |     2% |           1.38s |             0.24s |
+| [Virtuoso](https://wikidata.demo.openlinksw.com)     |  54% of all queries |          15% |    20% |    11% |           4.11s |             0.74s |
+| [MilleniumDB](https://wikidata.imfd.cl)              |  12% of all queries |          22% |    11% |    55% |           6.05s |      > 50% failed |
 
 Results were obtained using the following command-line, which launches one query after the other and records the time and results size (or whether the query failed):
 
