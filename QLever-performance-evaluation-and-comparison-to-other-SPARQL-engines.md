@@ -1,6 +1,6 @@
 # QLever performance evaluation and comparison to other SPARQL engines
 
-Here are the results of a simple performance evaluation and comparison of [QLever](https://github.com/ad-freiburg/qlever), [Virtuoso](https://github.com/openlink/virtuoso-opensource), [Blazegraph](https://github.com/blazegraph/database),  [GraphDB](https://graphdb.ontotext.com), [Stardog](https://www.stardog.com), [Apache Jena](https://jena.apache.org/), and [Oxigraph](https://github.com/oxigraph/oxigraph) on a single moderately-sized dataset. More engines and more datasets will be added in the future. However, since all of the metrics below essentially scale linearly with the size of the dataset (at least for QLever), already the results on this one dataset say a lot.
+Here are the results of a simple performance evaluation and comparison of [QLever](https://github.com/ad-freiburg/qlever), [Virtuoso](https://github.com/openlink/virtuoso-opensource), [Blazegraph](https://github.com/blazegraph/database),  [GraphDB](https://graphdb.ontotext.com), [Stardog](https://www.stardog.com), [Apache Jena](https://jena.apache.org/), and [Oxigraph](https://github.com/oxigraph/oxigraph) on a moderately-sized dataset (DBLP) and on Wikidata (for those engines providing a public endpoint). More engines and more datasets will be added in the future. However, since all of the metrics below essentially scale linearly with the size of the dataset (at least for QLever), already the results on this one dataset say a lot.
 
 All evaluations (of all engines) were run on an AMD Ryzen 9 7950X with 16 cores, 128 GB, and 7.1 TB of NVMe SSD. This is high-quality but affordable *consumer* hardware (as opposed to typical *server* hardware), with a total cost of around 2500 €.
 
@@ -32,7 +32,30 @@ The following table compares query processing times on six queries from the "Exa
 | [All papers with their title](https://qlever.cs.uni-freiburg.de/dblp/WzABwD)    |7167122 x 2 | 132s |  54s |   44s |   20s |   18s | >9.1s |  4.2s | Simple, but must materialize large result (problematic for many SPARQL engines) |
 | [All predicates ordered by size](https://qlever.cs.uni-freiburg.de/dblp/8R9a3u) |     68 x 3 | 106s | 279s |   37s |   72s | 0.05s | 1.48s | 0.01s | Conceptually requires a scan over all triples, but huge optimization potential |
 
-## Command lines for producing the results above (loading and queries)
+## Performance comparison of four Wikidata endpoints
+
+The following is a performance comparison of four SPARQL endpoints for Wikidata on [298 example queries](https://ad-research.cs.uni-freiburg.de/benchmarks/wdqs-queries) from the (Wikidata Query Servive)[https://query.wikidata.org]. Column 6 provide the average query time only for those queries that did not fail; this gives an undue advantage to engines were many queries fail and therefore this number should be taken with a grain of salt. Note that MilleniumDB does not appear in the performance evaluation for DBLP above because even for that simple benchmark, with only six relatively straightforward queries, half of the queries fail.
+
+| Wikidata SPARQL endpoint                             | query time <= 1.0s  | (1.0s, 5.0s] | > 5.0s | failed | avg. query time | median query time |
+|:-----------------------------------------------------|:--------------------|:-------------|:-------|:-------|:----------------|:------------------|
+| [Wikidata Query Service](https://query.wikidata.org) |  36% of the queries |   20% |    23% |    21% |           6.98s |             2.47s |
+| [QLever](https://qlever.cs.uni-freiburg.de/wikidata) |  78% of the queries |   11% |     9% |     2% |           1.38s |             0.24s |
+| [Virtuoso](https://wikidata.demo.openlinksw.com)     |  54% of the queries |   15% |    20% |    11% |           4.11s |             0.74s |
+| [MilleniumDB](https://wikidata.imfd.cl)              |  12% of the queries |   22% |    11% |    55% |           6.05s |      > 50% failed |
+
+Results were obtained using the following command-line, which launches one query after the other and records the time and results size (or whether the query failed):
+
+```
+qlever example-queries --get-queries-cmd "cat wikidata-queries.tsv" --download-or-count download --accept application/sparql-results+json --sparql-endpoint <URL of SPARQL endpoint>
+```
+
+The numbers for the table were obtained from the respective outputs using this command-line:
+
+```
+for RESULTS in wikidata-queries.*-results.txt; do printf "%-45s  %4d  %4d  %4d  %4d  %7.2fs  %6s\n" $RESULTS $(cat $RESULTS | \grep -o " [0-9]\+\.[0-9][0-9] s" | sed 's/[ s]//g' | awk '$1 <= 1.0' | wc -l) $(cat $RESULTS | \grep -o " [0-9]\+\.[0-9][0-9] s" | sed 's/[ s]//g' | awk '$1 > 1.0 && $1 <= 5.0' | wc -l) $(cat $RESULTS | \grep -o " [0-9]\+\.[0-9][0-9] s" | sed 's/[ s]//g' | awk '$1 > 5.0' | wc -l) $(cat $RESULTS | \grep -o "  failed  " | wc -l) $(\grep ^AVERAGE $RESULTS | \grep -o ' [0-9]\+\.[0-9][0-9] s' | sed 's/[ s]//g') $(cat $RESULTS | \grep "^ *[0-9]\+ " | sed 's/  failed  /  60.00 s  /g' | \grep -o " [0-9]\+\.[0-9][0-9] s" | sed 's/[ s]//g' | datamash median 1 | xargs printf "%6.2fs" | sed 's/60.00s/failed/'); done
+```
+
+## Command lines for producing the results for DBLP above (loading and queries)
 
 For each engine, we created a folder with only the input file `dblp.ttl.gz` and a file `queries.tsv` obtained via `curl -s https://qlever.cs.uni-freiburg.de/api/examples/dblp | sed -n '3p;4p;5p;6p;10p;15p' > queries.tsv` (see below for the contents). For Virtuoso, there was also the config file `virtuoso.ini` (with generous settings regarding memory consumption). For QLever, there was the config file `Qleverfile` (with standard settings).
 
