@@ -23,8 +23,8 @@ The following table compares loading time (in seconds), loading speed (million t
 
 The following table compares query processing times on six queries from the "Examples" of https://qlever.cs.uni-freiburg.de/dblp. The queries were selected for their variety (see the "Comment" column), not to make a particular engine look particularly good or bad. For each engine, the query times were measured after emptying the disk cache with `sudo bash -c "sync; sleep 5; echo 3 > /proc/sys/vm/drop_caches"` and starting the respective server from scratch. For QLever, its internal cache was cleared after each query (this makes it harder for QLever). For the other engines, no such precautions were taken. There was no significant (IO-heavy or CPU-heavy) activity on the machine during the evaluation. The > in one the table cells below indicates that Virtuoso, [due to an internal limitation](https://github.com/openlink/virtuoso-opensource/issues/700), downloaded only 1,048,576 of the around 7M results for the respective query.
 
-| Query | Result shape | Oxigraph | Apache Jena | Stardog | GraphDB | Blazegraph | Virtuoso | QLever | Comment |
-|:------|:-------------|:---------|:------------|:--------|:--------|:-----------|:---------|:-------|:--------|
+| Query | Result shape | Oxigraph | Jena | Stardog | GraphDB | Blazegraph | Virtuoso | QLever | Comment |
+|:------|:-------------|:---------|:-----|:--------|:--------|:-----------|:---------|:-------|:--------|
 | [All papers published in SIGIR](https://qlever.cs.uni-freiburg.de/dblp/m3osZX)  |   6264 x 3 | 1.6s | 0.3s | 0.52s | 0.17s | 0.47s | 0.54s | 0.02s | Two simple joins, nothing special |
 | [Number of papers by venue](https://qlever.cs.uni-freiburg.de/dblp/weowtF)      |  19954 x 2 | 2.6s |  28s |  2.0s |  3.1s |  1.2s | 1.0s | 0.02s | Scan of a single predicate with GROUP BY and ORDER BY |
 | [Author names matching REGEX](https://qlever.cs.uni-freiburg.de/dblp/bVZBoH)    |    513 x 3 | 5.6s | 4.8s | 0.61s | 0.29s | 0.27s | 0.98s | 0.05s | Joins, GROUP BY, ORDER BY, FILTER REGEX |
