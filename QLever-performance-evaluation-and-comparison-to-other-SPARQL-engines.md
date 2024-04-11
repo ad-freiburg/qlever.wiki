@@ -11,15 +11,15 @@ The dataset used was the [RDF dump of DBLP](https://dblp.org/rdf/dblp.ttl.gz), v
 
 The following table compares loading time (in seconds), loading speed (million triples per second), and index size (in Gigabytes). The next to last column shows the average query time for the small benchmark detailed in the next section. The last column provides a subjective assessment of how easy or not it was to build the index and run queries (Blazegraph requires explicit chunking to load larger datasets, GraphDB's normal load takes forever, Virtuoso is old and error-prone with unusual interfaces, the setup for Stardog was by far the most complicated of all, see Section "Command lines ..." below).
 
-| SPARQL engine | Code | Loading time | Loading speed | Index size | Avg. query time |   Usability |
-|:--------------|:-----|:-------------|:--------------|:-----------|:----------------|:------------|
-| Oxigraph      | Rust |         640s |       0.6 M/s |      67 GB |             93s |   very good |
-| Apache Jena   | Java |        2392s |       0.2 M/s |      42 GB |             69s |   very good |
-| Stardog       | Java |         724s |       0.5 M/s |      28 GB |             17s | complicated |
-| GraphDB       | Java |        1066s |       0.4 M/s |      28 GB |             16s |        good |
-| Blazegraph    | Java |        6326s |      <0.1 M/s |      67 GB |            4.3s |        good |
-| Virtuoso      |   C  |         561s |       0.7 M/s |      13 GB |            2.2s |       messy |
-| QLever        |  C++ |         231s |       1.7 M/s |       8 GB |            0.7s |   very good |
+| SPARQL engine | Code | Loading time | Loading speed | Index size | Avg. query time | Ease of setup |
+|:--------------|:-----|:-------------|:--------------|:-----------|:----------------|:--------------|
+| Oxigraph      | Rust |         640s |       0.6 M/s |      67 GB |             93s |     very easy |
+| Apache Jena   | Java |        2392s |       0.2 M/s |      42 GB |             69s |     very easy |
+| Stardog       | Java |         724s |       0.5 M/s |      28 GB |             17s |  many hurdles |
+| GraphDB       | Java |        1066s |       0.4 M/s |      28 GB |             16s |  some hurdles |
+| Blazegraph    | Java |        6326s |      <0.1 M/s |      67 GB |            4.3s |  some hurdles |
+| Virtuoso      |   C  |         561s |       0.7 M/s |      13 GB |            2.2s |  many hurdles |
+| QLever        |  C++ |         231s |       1.7 M/s |       8 GB |            0.7s |     very easy |
 
 The following table compares query processing times on six queries from the "Examples" of https://qlever.cs.uni-freiburg.de/dblp. The queries were selected for their variety (see the "Comment" column), not to make a particular engine look particularly good or bad. For each engine, the query times were measured after emptying the disk cache with `sudo bash -c "sync; sleep 5; echo 3 > /proc/sys/vm/drop_caches"` and starting the respective server from scratch. For QLever, its internal cache was cleared after each query (this makes it harder for QLever). For the other engines, no such precautions were taken. There was no significant (IO-heavy or CPU-heavy) activity on the machine during the evaluation. The > in one the table cells below indicates that Virtuoso, [due to an internal limitation](https://github.com/openlink/virtuoso-opensource/issues/700), downloaded only 1,048,576 of the around 7M results for the respective query.
 
