@@ -62,6 +62,9 @@ For each engine, we created a folder with only the input file `dblp.ttl.gz` and 
 ### Oxigraph
 
 ```
+git clone --recursive git@github.com:oxigraph/oxigraph.git
+cd oxigraph/cli && cargo build --release && export PATH=$PATH:<oxigraph dir>/target/release
+
 oxigraph load -f dblp.ttl.gz -l .
 sudo bash -c "sync; sleep 5; echo 3 > /proc/sys/vm/drop_caches"
 oxigraph serve-read-only -l . -b localhost:8015
@@ -71,6 +74,13 @@ qlever example-queries --get-queries-cmd "cat queries.tsv" --download-or-count d
 ### Apache Jena
 
 ```
+wget https://dlcdn.apache.org/jena/binaries/apache-jena-fuseki-5.0.0.zip
+unzip apache-jena-fuseki-5.0.0.zip && rm -f $_
+wget https://dlcdn.apache.org/jena/binaries/apache-jena-5.0.0.zip
+unzip apache-jena-5.0.0.zip && rm -f $_
+sudo apt update && sudo apt install -y openjdk-21-jdk
+sudo update-alternatives --config java  ->  select JDK 21 (auto mode)
+
 apache-jena-5.0.0/bin/tdb2.xloader --loc data dblp.ttl.gz
 sudo bash -c "sync; sleep 5; echo 3 > /proc/sys/vm/drop_caches"
 java -jar apache-jena-fuseki-5.0.0/fuseki-server.jar --port 8015 --loc data /dblp
@@ -80,9 +90,17 @@ qlever example-queries --get-queries-cmd "cat queries.tsv" --download-or-count d
 ### Stardog
 
 ```
-sed -i 's/UseParallelOldGC/UseParallelGC/' opt/stardog/bin/helpers.sh
+sudo apt install gnupg
+curl http://packages.stardog.com/stardog.gpg.pub | sudo apt-key add
+echo "deb http://packages.stardog.com/deb/ stable main" | sudo tee -a /etc/apt/sources.list
+sudo apt-get update
+sudo apt-get install -y stardog=10.0.1
+sudo apt-get install bash-completion
+source /opt/stardog/bin/stardog-completion.sh
+sed -i 's/UseParallelOldGC/UseParallelGC/' /opt/stardog/bin/helpers.sh
 export STARDOG_SERVER_JAVA_ARGS="-Xms20g -Xmx20g"
 export STARDOG_PROPERTIES=$(pwd) && echo "memory.mode = bulk_load" > stardog.properties
+
 stardog-admin server start
 stardog-admin db create -n dblp dblp.ttl.gz
 stardog-admin server stop
@@ -95,6 +113,10 @@ qlever example-queries --get-queries-cmd "cat queries.tsv" --download-or-count d
 ### GraphDB
 
 ```
+Fill out form on https://www.ontotext.com/products/graphdb/download/
+Click on link "Platform-independent distribution" in mail and download graphdb-10.6.2-dist.zip
+unzip graphdb-10.6.2-dist.zip && rm -f $_
+
 graphdb-10.6.2/bin/console
 > create graphdb   [ID = dblp, rest = default]
 > quit
@@ -108,6 +130,8 @@ qlever example-queries --get-queries-cmd "cat queries.tsv" --download-or-count d
 ### Blazegraph
 
 ```
+wget https://github.com/blazegraph/database/releases/download/BLAZEGRAPH_2_1_6_RC/blazegraph.jar
+
 java -server -Xmx20g -jar blazegraph.jar &
 docker run -it --rm -v $(pwd):/data stain/jena riot --output=NT /data/dblp.ttl.gz | split -a 3 --numeric-suffixes=1 --additional-suffix=.nt -l 1000000  --filter='gzip > $FILE.gz' - dblp-
 for CHUNK in dblp-???.nt.gz; do curl -s indus:9999/blazegraph/namespace/kb/sparql --data-binary update="LOAD <file://$(pwd)/${CHUNK}>"; done
@@ -120,6 +144,12 @@ qlever example-queries --get-queries-cmd "cat queries.tsv" --download-or-count d
 ### Virtuoso
 
 ```
+git clone https://github.com/openlink/virtuoso-opensource virtuoso
+sudo apt install -y autoconf automake libtool flex bison gperf gawk m4 make openssl
+libsrc/Wi/sparql_io.sql  ->  change maxrows := 1024*1024: to 2*1024*1024 -2;   [see https://github.com/openlink/virtuoso-opensource/issues/700]
+./autogen.sh && ./configure && make && sudo make install
+virtuoso.ini -> change: ServerPort = 8888, NumberOfBuffers and MaxDirtyBuffers = presets for 64 GB free, DefaultHost = hostname:8890, DirsAllowed = directory with the input files, ResultsSetMaxRows = 2000000, MaxQueryCostEstimationTime = 3600, MaxQueryExecutionTime = 3600, MaxQueryMem = 20G
+
 isql-vt 8888
 SQL> ld_dir('/local/data/qlever/qlever-indices/virtuoso-playground.ssd', 'dblp.ttl.gz', '');
 SQL> DB.DBA.rdf_loader_run();
@@ -133,6 +163,8 @@ qlever example-queries --get-queries-cmd "cat queries.tsv" --download-or-count d
 ### QLever
 
 ```
+pip install qlever
+
 qlever index
 sudo bash -c "sync; sleep 5; echo 3 > /proc/sys/vm/drop_caches"
 qlever start
