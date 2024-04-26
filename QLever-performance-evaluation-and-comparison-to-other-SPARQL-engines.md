@@ -34,7 +34,7 @@ The following table compares query processing times on six queries from the "Exa
 
 ## Performance comparison of four Wikidata endpoints
 
-The following is a performance comparison of four SPARQL endpoints for Wikidata on [298 example queries](https://ad-research.cs.uni-freiburg.de/benchmarks/wdqs-queries) from the (Wikidata Query Servive)[https://query.wikidata.org]. Column 6 provide the average query time only for those queries that did not fail; this gives an undue advantage to engines were many queries fail and therefore this number should be taken with a grain of salt. Note that MilleniumDB does not appear in the performance evaluation for DBLP above because even for that simple benchmark, with only six relatively straightforward queries, half of the queries fail.
+The following is a performance comparison of four SPARQL endpoints for Wikidata on [298 example queries](https://ad-research.cs.uni-freiburg.de/benchmarks/wdqs-queries) from the [Wikidata Query Service](https://query.wikidata.org). Column 6 provide the average query time only for those queries that did not fail; this gives an undue advantage to engines were many queries fail and therefore this number should be taken with a grain of salt. Note that MilleniumDB does not appear in the performance evaluation for DBLP above because even for that simple benchmark, with only six relatively straightforward queries, half of the queries fail.
 
 | Wikidata SPARQL endpoint                             | query time <= 1.0s  | (1.0s, 5.0s] | > 5.0s | failed | avg. query time | median query time |
 |:-----------------------------------------------------|:--------------------|:-------------|:-------|:-------|:----------------|:------------------|
@@ -45,13 +45,13 @@ The following is a performance comparison of four SPARQL endpoints for Wikidata 
 
 Results were obtained using the following command-line, which launches one query after the other and records the time and results size (or whether the query failed):
 
-```
+```shell
 qlever example-queries --get-queries-cmd "cat wikidata-queries.tsv" --download-or-count download --accept application/sparql-results+json --sparql-endpoint <URL of SPARQL endpoint>
 ```
 
 The numbers for the table were obtained from the respective outputs using this command-line:
 
-```
+```shell
 for RESULTS in wikidata-queries.*-results.txt; do printf "%-45s  %4d  %4d  %4d  %4d  %7.2fs  %6s\n" $RESULTS $(cat $RESULTS | \grep -o " [0-9]\+\.[0-9][0-9] s" | sed 's/[ s]//g' | awk '$1 <= 1.0' | wc -l) $(cat $RESULTS | \grep -o " [0-9]\+\.[0-9][0-9] s" | sed 's/[ s]//g' | awk '$1 > 1.0 && $1 <= 5.0' | wc -l) $(cat $RESULTS | \grep -o " [0-9]\+\.[0-9][0-9] s" | sed 's/[ s]//g' | awk '$1 > 5.0' | wc -l) $(cat $RESULTS | \grep -o "  failed  " | wc -l) $(\grep ^AVERAGE $RESULTS | \grep -o ' [0-9]\+\.[0-9][0-9] s' | sed 's/[ s]//g') $(cat $RESULTS | \grep "^ *[0-9]\+ " | sed 's/  failed  /  60.00 s  /g' | \grep -o " [0-9]\+\.[0-9][0-9] s" | sed 's/[ s]//g' | datamash median 1 | xargs printf "%6.2fs" | sed 's/60.00s/failed/'); done
 ```
 
@@ -61,7 +61,7 @@ For each engine, we created a folder with only the input file `dblp.ttl.gz` and 
 
 ### Oxigraph
 
-```
+```shell
 git clone --recursive git@github.com:oxigraph/oxigraph.git
 cd oxigraph/cli && cargo build --release && export PATH=$PATH:<oxigraph dir>/target/release
 
@@ -73,7 +73,7 @@ qlever example-queries --get-queries-cmd "cat queries.tsv" --download-or-count d
 
 ### Apache Jena
 
-```
+```shell
 wget https://dlcdn.apache.org/jena/binaries/apache-jena-fuseki-5.0.0.zip
 unzip apache-jena-fuseki-5.0.0.zip && rm -f $_
 wget https://dlcdn.apache.org/jena/binaries/apache-jena-5.0.0.zip
@@ -89,7 +89,7 @@ qlever example-queries --get-queries-cmd "cat queries.tsv" --download-or-count d
 
 ### Stardog
 
-```
+```shell
 sudo apt install gnupg
 curl http://packages.stardog.com/stardog.gpg.pub | sudo apt-key add
 echo "deb http://packages.stardog.com/deb/ stable main" | sudo tee -a /etc/apt/sources.list
@@ -112,7 +112,7 @@ qlever example-queries --get-queries-cmd "cat queries.tsv" --download-or-count d
 
 ### GraphDB
 
-```
+```shell
 Fill out form on https://www.ontotext.com/products/graphdb/download/
 Click on link "Platform-independent distribution" in mail and download graphdb-10.6.2-dist.zip
 unzip graphdb-10.6.2-dist.zip && rm -f $_
@@ -129,7 +129,7 @@ qlever example-queries --get-queries-cmd "cat queries.tsv" --download-or-count d
 
 ### Blazegraph
 
-```
+```shell
 wget https://github.com/blazegraph/database/releases/download/BLAZEGRAPH_2_1_6_RC/blazegraph.jar
 
 java -server -Xmx20g -jar blazegraph.jar &
@@ -143,7 +143,7 @@ qlever example-queries --get-queries-cmd "cat queries.tsv" --download-or-count d
 
 ### Virtuoso
 
-```
+```shell
 git clone https://github.com/openlink/virtuoso-opensource virtuoso
 sudo apt install -y autoconf automake libtool flex bison gperf gawk m4 make openssl
 libsrc/Wi/sparql_io.sql  ->  change maxrows := 1024*1024: to 2*1024*1024 -2;   [see https://github.com/openlink/virtuoso-opensource/issues/700]
@@ -162,7 +162,7 @@ qlever example-queries --get-queries-cmd "cat queries.tsv" --download-or-count d
 
 ### QLever
 
-```
+```shell
 pip install qlever
 
 qlever index
@@ -173,7 +173,7 @@ qlever example-queries --get-queries-cmd "cat queries.tsv" --download-or-count d
 
 ## Contents of `queries.tsv`
 
-```
+```shell
 All papers published in SIGIR	PREFIX dblp: <https://dblp.org/rdf/schema#> SELECT ?paper ?title ?year WHERE { ?paper dblp:title ?title . ?paper dblp:publishedIn "SIGIR" . ?paper dblp:yearOfPublication ?year } ORDER BY DESC(?year)
 Number of papers by venue	PREFIX dblp: <https://dblp.org/rdf/schema#> SELECT ?venue (COUNT(?paper) as ?count) WHERE { ?paper dblp:publishedIn ?venue } GROUP BY ?venue ORDER BY DESC(?count)
 Author names matching REGEX	PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> PREFIX dblp: <https://dblp.org/rdf/schema#> SELECT ?author ?author_label ?count WHERE { { SELECT ?author ?author_label (COUNT(?paper) as ?count) WHERE { ?paper dblp:authoredBy ?author . ?paper dblp:publishedIn "SIGIR" . ?author rdfs:label ?author_label } GROUP BY ?author ?author_label } FILTER REGEX(STR(?author_label), "M.*D.*", "i") } ORDER BY DESC(?count)
