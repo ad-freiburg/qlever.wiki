@@ -12,7 +12,7 @@ The second section provides a list of features that used to be missing but have 
 **Feature:** QLever does not yet support the `IN` or `NOT IN` keyword inside a `FILTER`.<BR>
 **Workaround:** You can replace it with an equivalent `VALUES` clause. For example, instead of `FILTER (?country_label IN ("Germany"@en, "France"@en, "Norway"@en))`, write `VALUES ?country_label { "Germany"@en "France"@en "Norway"@en }`. Here is an [example query](https://qlever.cs.uni-freiburg.de/wikidata/2BlKlk).
 
-# SPARQL 1.1 features that are not yet implemented, with an estimate of when they will be implemented.
+# SPARQL 1.1 features that are not yet implemented, with an estimate of when they will be implemented
 
 **Feature:** QLever does not yet support `EXISTS { subquery }` or `ASK { subquery }`, which return `false` if the subquery is empty, and `true` otherwise.<BR>
 **Plan:** There is a workaround using `UNION` and `COUNT`, but it's rather clumsy and ugly. We should implement this very soon!
