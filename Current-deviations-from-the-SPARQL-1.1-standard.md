@@ -1,10 +1,8 @@
-QLever aims to support the full SPARQL 1.1 standard and is not far away from it anymore. It makes sense to distinguish three groups of features:
-
-1. SPARQL 1.1 features that are not yet implemented, but have an easy workaround
-2. SPARQL 1.1 features that could be added in a day's work
-3. SPARQL 1.1 features that require more work (days to weeks)
-
-At the end of this section, we also list features that used to be in one of these groups, but have been implemented in the meantime_
+QLever aims to support the full SPARQL 1.1 standard and is not far away from it anymore.
+This page has three sections.
+The first section lists features that are not yet implemented, but have an easy workaround.
+The second section lists features that are not yet implemented, with an estimate of when they will be implemented.
+The second section provides a list of features that used to be missing but have been implemented in the meantime.
 
 # SPARQL 1.1 features that are not yet implemented, but have an easy workaround
 
@@ -14,20 +12,23 @@ At the end of this section, we also list features that used to be in one of thes
 **Feature:** QLever does not yet support the `IN` or `NOT IN` keyword inside a `FILTER`.<BR>
 **Workaround:** You can replace it with an equivalent `VALUES` clause. For example, instead of `FILTER (?country_label IN ("Germany"@en, "France"@en, "Norway"@en))`, write `VALUES ?country_label { "Germany"@en "France"@en "Norway"@en }`. Here is an [example query](https://qlever.cs.uni-freiburg.de/wikidata/2BlKlk).
 
-**Feature:** QLever supports new entities or literal in a query (for example, `"this string was probably not in the input data"@en`) only to a limited extent.<BR>
-**Workaround:** See [Issue #1242](https://github.com/ad-freiburg/qlever/issues/1242) for an explanation of the limitation and a workaround.
+# SPARQL 1.1 features that are not yet implemented, with an estimate of when they will be implemented.
 
-# 2. SPARQL 1.1 features that could be added in a day's work
+**Feature:** QLever does not yet support `EXISTS { subquery }` or `ASK { subquery }`, which return `false` if the subquery is empty, and `true` otherwise.<BR>
+**Plan:** There is a workaround using `UNION` and `COUNT`, but it's rather clumsy and ugly. We should implement this very soon!
 
-**Feature:** Most built-in functions, as defined in [Section 9.8 of the SPARQL standard, grammar rule [121]](https://www.w3.org/TR/sparql11-query/#sparqlGrammar)), are implemented by now; see the last section below. There are still a few more esoteric ones missing, like `UUID`.<BR>
-**Solution:** Let us know (by opening an issue) if you need one of the missing functions urgently. Or consider adding a PR, which implements it, yourself. You can use [PR #1047](https://github.com/ad-freiburg/qlever/pull/1047), or one of the other PRs that implement a built-in function and are listed below, as a template. It's relatively easy and schematic.
-
-# 3. SPARQL 1.1 features that require more work (days to weeks)
+**Feature:** Most built-in functions, as defined in [Section 9.8 of the SPARQL standard, grammar rule [121]](https://www.w3.org/TR/sparql11-query/#sparqlGrammar)), are implemented by now; see the last section below. Still missing are the more esoteric ones: `BNODE`,  `STRDT`, `STRLANG`, `UUID`, `STRUUID`, `langMatches`, `now`, `tz`, `MD5`, `SHA1`, `SHA256`, `SHA384`, `SHA512`.<BR>
+**Plan:** Let us know (by opening an issue) if you need one of the missing functions urgently. Or consider adding a PR, which implements it, yourself. You can use [PR #1047](https://github.com/ad-freiburg/qlever/pull/1047), or one of the other PRs that implement a built-in function and are listed below, as a template. It's relatively easy and schematic.
 
 **Feature:** QLever currently does not support `SPARQL 1.1 Update` operations.<BR>
-**Solution:** [PR #916](https://github.com/ad-freiburg/qlever/pull/916) implements a proof of concept for `SPARQL 1.1 Update` that works with the QLever version at that time (June 2023). It remains to integrate this into our current master and test it extensively. It is on our short list for the next months.
+**Plan:** We are currently working on it. [PR #916](https://github.com/ad-freiburg/qlever/pull/916) implements a proof of concept that works with the QLever version at that time (June 2023).
+
+**Feature:** QLever currently does not support named graphs (`GRAPH`, `FROM`, `FROM NAMED`).<BR>
+**Plan:** We are currently working on it. [PR #1337](https://github.com/ad-freiburg/qlever/pull/1337) is a start.
 
 # Features that used to be missing, but were added in the meantime
+
+SOLVED BY [Issue #1310](https://github.com/ad-freiburg/qlever/issues/1310): Unlimited support for new entities or literal in a query (for example, `"this string was probably not in the input data"@en`),
 
 SOLVED by [PR #1279](https://github.com/ad-freiburg/qlever/pull/1279): Support for everything involving `[...]` (blank nodes and blank node property lists) in a SPARQL query.
 
