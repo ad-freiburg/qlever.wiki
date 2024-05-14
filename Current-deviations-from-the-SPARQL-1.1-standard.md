@@ -24,7 +24,7 @@ The second section provides a list of features that used to be missing but have 
 **Plan:** We are currently working on it. [PR #916](https://github.com/ad-freiburg/qlever/pull/916) implements a proof of concept that works with the QLever version at that time (June 2023).
 
 **Feature:** QLever currently does not support named graphs (`GRAPH`, `FROM`, `FROM NAMED`).<BR>
-**Plan:** We are currently working on it. [PR #1337](https://github.com/ad-freiburg/qlever/pull/1337) is a start.
+**Plan:** We are currently working on it, see [PR #1337](https://github.com/ad-freiburg/qlever/pull/1337).
 
 # Features that used to be missing, but were added in the meantime
 
