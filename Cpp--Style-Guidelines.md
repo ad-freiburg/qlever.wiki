@@ -11,17 +11,15 @@ The following guidelines are automatically checked by the CI via Github actions.
 
 ### C++ Standard
 * QLever is implemented in ISO C++20
-* QLever compiles without warnings with the `-Wall -Wextra` flags on the following compilers: G++11, G++12, clang++13
+* QLever compiles without warnings with the `-Wall -Wextra` flags on the following compilers: G++11-13,  clang++16-18, with no failures from the address, undefined behavior, and thread sanitizer. QLever also has to compile when using libc++ instead of libstdc++ for the versions of clang mentioned above. All of those constrains are checked by GitHub actions.
 * All language features that are supported by all of these compilers can be used in principle, as long as no other guidelines are violated.
-* **TODO** Include sanitizers into the CI pipeline.
-* **TODO** Make a CI using `libstdc++` and talk about which standard libraries should be supported.
 
 ### Code Formatting
-* All C++ sources of QLever (in the directories `src` and `test`) must be formatted using `clang-format-11`
-* **TODO** Update clang-format, version 11 does not really understand C++20 concepts.
+* All C++ sources of QLever (in the directories `src` and `test`) must be formatted using `clang-format-16`. To automatically format your commits, consider installing the pre-commit hook provided with qlever (see the `.pre-commit-config.yaml` in the main directory).
 
 ## Manually enforced guidelines
 The compliance with the following guidelines has to be checked during code review. Please make sure that your code is compliant with the guidelines before having it reviewed. Clearly mark all deliberate violations of the guidelines with an explanation.
+**NOTE**: Some of these guidelines are enforced the the static analysis tool `Sonarcloud` which is automatically run on all pull requests.
 
 ### Naming of variables and types
 * Local variables and all functions are `camelCase`, e.g. `currentQuery`, `parseQuery()`, classes and types are `PascalCase`, e.g. `SparqlParser`, non-static member variables have a *trailing* underscore, e.g. `someMember_`.
