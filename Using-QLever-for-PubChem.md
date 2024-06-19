@@ -10,7 +10,7 @@ qlever start
 qlever ui
 ```
 
-The `get-data` command downloads the data and fixes it (in several of the IRIs, forbidden characters are not properly percent-encoded). This takes around 5 hours on an AMD Ryzen 9 with 16 cores and requires about 250 GB of space. The `index` command builds the index data structures needed by QLever. This also takes around 5 hours and requires around 1.5 TB of disk space. The `start` command starts the server, which is then up in a matter of seconds. The `ui` command starts the UI, which looks just like the UI of the public QLever SPARQL endpoint for PubChem on https://qlever.cs.uni-freiburg.de/pubchem. See the `Qleverfile` (created by `qlever setzup-config pubchem`) for a more detailed description of some of the peculiarities of the PubChem dataset.
+The `get-data` command downloads the data and fixes it (in several of the IRIs, forbidden characters are not properly percent-encoded). This takes around 5 hours on an AMD Ryzen 9 with 16 cores and requires about 250 GB of space. The `index` command builds the index data structures needed by QLever. This also takes around 5 hours and requires around 1.5 TB of disk space. The `start` command starts the server, which is then up in a matter of seconds. The `ui` command starts the UI, which looks just like the UI of the public QLever SPARQL endpoint for PubChem on https://qlever.cs.uni-freiburg.de/pubchem. See the `Qleverfile` (created by `qlever setup-config pubchem`) for a more detailed description of some of the peculiarities of the PubChem dataset.
 
 # Additional ontologies
 
