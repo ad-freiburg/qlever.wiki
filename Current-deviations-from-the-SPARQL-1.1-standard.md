@@ -8,7 +8,7 @@ QLever aims to support the full SPARQL 1.1 standard and is not far away from it 
 **Feature:** QLever currently does not support `SPARQL 1.1 Update` operations.<BR>
 **Plan:** We are currently working on it. [PR #916](https://github.com/ad-freiburg/qlever/pull/916) implements a proof of concept that works with the QLever version at that time. Expected to be available by the summer.
 
-**Feature:** Most built-in functions, as defined in [Section 9.8 of the SPARQL standard, grammar rule [121]](https://www.w3.org/TR/sparql11-query/#sparqlGrammar), are implemented by now; see the last section below. Still missing are the more esoteric ones: `BNODE`,  `STRDT`, `STRLANG`, `UUID`, `STRUUID`, `langMatches`, `now`, `MD5`, `SHA1`, `SHA256`, `SHA384`, `SHA512`.<BR>
+**Feature:** Most built-in functions, as defined in [Section 9.8 of the SPARQL standard, grammar rule [121]](https://www.w3.org/TR/sparql11-query/#sparqlGrammar), are implemented by now; see the last section below. Still missing are the more esoteric ones: `BNODE`, `STRLANG`, `now`, <BR>
 **Plan:** Let us know (by opening an issue) if you need one of the missing functions urgently. Or consider adding a PR, which implements it, yourself. You can use [PR #1047](https://github.com/ad-freiburg/qlever/pull/1047), or one of the other PRs that implement a built-in function and are listed below, as a template. It's relatively easy and schematic.
 
 **Feature:** QLever does not yet support `EXISTS { subquery }` or `ASK { subquery }`, which return `false` if the subquery is empty, and `true` otherwise.<BR>
@@ -18,6 +18,16 @@ QLever aims to support the full SPARQL 1.1 standard and is not far away from it 
 **Workaround:** For most queries, this is exactly equivalent to `MINUS`. The subtle differences are explained [in the SPARQL 1.1 standard](https://www.w3.org/TR/sparql11-query/#neg-notexists-minus). We will eventually implement it.
 
 # SPARQL 1.1 Features that used to be missing, but were added in the meantime
+
+SOLVED BY [PR #1366](https://github.com/ad-freiburg/qlever/pull/1366): Support for `UUID`/`STRUUID`
+
+SOLVED BY [PR #1382](https://github.com/ad-freiburg/qlever/pull/1382): Support for `lang`/`langMatches`
+
+SOLVED BY [PR #1386](https://github.com/ad-freiburg/qlever/pull/1386): Support for `timezone`
+
+SOLVED BY [PR #1342](https://github.com/ad-freiburg/qlever/pull/1342): Support for `MD5`, `SHA1` etc..
+
+SOLVED BY [PR #1401](https://github.com/ad-freiburg/qlever/pull/1401): Support for `IRI`/`URI`
 
 SOLVED BY [PR #1359](https://github.com/ad-freiburg/qlever/pull/1359): Support for `tz`.
 
