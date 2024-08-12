@@ -17,6 +17,12 @@ QLever aims to support the full SPARQL 1.1 standard and is not far away from it 
 **Feature:** QLever does not yet support `FILTER NOT EXISTS`.<BR>
 **Workaround:** For most queries, this is exactly equivalent to `MINUS`. The subtle differences are explained [in the SPARQL 1.1 standard](https://www.w3.org/TR/sparql11-query/#neg-notexists-minus). We will eventually implement it.
 
+**Feature:** QLever does not yet support `DESCRIBE`.<BR>
+**Workaround:** This can be easily simulated using an ordinary `SELECT` query. For example, instead of `DESCRIBE wd:Q42`, one could write `SELECT ?s ?p ?o WHERE { BIND(wd:Q42 AS ?s) ?s ?p ?o }`. Note that the SPARQL standard does not dictate exactly which triples are returned to "describe" the entity. For example, one could also add triples that have the entity as their object.
+
+**Feature:** QLever does not yet support `ASK`.<BR>
+**Workaround:** This can also be easily simulated using an ordinary `SELECT` query. For example, instead of `DESCRIBE { ?subject wdt:P31 wd:Q5 . ?subject wdt:P31 wd:Q16521 }` one can equivalently write `SELECT (COUNT(*) > 0 AS ?exists) { ?subject wdt:P31 wd:Q5 . ?subject wdt:P31 wd:Q16521 }`.
+
 # SPARQL 1.1 Features that used to be missing, but were added in the meantime
 
 SOLVED BY [PR #1366](https://github.com/ad-freiburg/qlever/pull/1366): Support for `UUID`/`STRUUID`
