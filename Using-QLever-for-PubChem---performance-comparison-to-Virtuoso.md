@@ -1,3 +1,66 @@
+# Performance comparison QLever vs. Virtuoso
+
+The following is a performance comparison between QLever and Virtuoso, carried out on an *AMD Ryzen 9 7950X 16-Core* processor with *128 GB* RAM and *2 x 4 TB* NVMe SSD (RAID 0). The performance is measured on the 16 use cases from https://pubchem.ncbi.nlm.nih.gov/docs/rdf-use-cases, with minor modifications [1]. Exactly the same queries were run for QLever and for Virtuoso. For both engines, the complete result was downloaded as TSV. The number of result rows was the same for each query.
+
+## Results for QLever
+
+QLever was used in the version from 04.10.2024 (commit hash 77ea2c6), with PR #1537 merged to make it simpler to assign one graph per input file. Notable settings in the *Qleverfile* were *MEMORY_FOR_QUERIES = 40G* (use at most that much memory for query processing) and *QUERY_PLANNING_BUDGET = 1500* (if there are more than this many connected subgraphs, switch to greedy query planning).
+
+```
+qlever example-queries --query-ids 1-16 --download-or-count download --sparql-endpoint localhost:7023
+
+Case 1: Protein targets inhibited by ...    1.84 s              17
+Case 2: Pharmacological roles of SID4...    0.04 s              13
+Case 3: NSAID compounds with molecula...    0.09 s              11
+Case 4: NSAID substances according to...    0.24 s          13,867
+Case 5: Protein targets inhibited by ...    5.00 s              71
+Case 6: Substances inhibiting targets...    3.87 s             149
+Case 7: Protein targets inhibited by ...    1.84 s              22
+Case 8: Substances inhibiting protein...    1.98 s           9,981
+Case 9: Pharmacological roles for sub...    3.83 s             149
+Case 10: For each protein, the number...    5.95 s          10,183
+Case 11: Top five diseases commonly m...    0.03 s               5
+Case 12: Three most recent references...    0.33 s               3
+Case 13: Top 20 genes co-mentioned wi...    0.03 s              20
+Case 14: Top ten diseases co-occurrin...    0.03 s              10
+Case 15: Chemicals commonly mentioned...    0.03 s           1,000
+Case 16: Chemicals co-mentioned with ...    0.06 s             274
+
+TOTAL   for 16 queries                     25.20 s          35,775
+AVERAGE for 16 queries                      1.57 s           2,236
+```
+
+## Results for Virtuoso
+
+Virtuoso was used in version *7.2.14-rc1.3240-pthreads as of Oct  5 2024 (a52d25b1d)*. Notable settings in *virtuoso.ini* were *ThreadsPerQuery = 4*, *NumberOfBuffers = 5450000* and *MaxDirtyBuffers = 4000000*.
+
+```
+qlever example-queries --query-ids 1-16 --download-or-count download --sparql-endpoint localhost:8890/sparql
+
+Case 1: Protein targets inhibited by ...    7.71 s              17
+Case 2: Pharmacological roles of SID4...    0.04 s              13
+Case 3: NSAID compounds with molecula...   71.93 s              11
+Case 4: NSAID substances according to...    1.22 s          13,867
+Case 5: Protein targets inhibited by ...   23.60 s              71
+Case 6: Substances inhibiting targets...    0.67 s             149
+Case 7: Protein targets inhibited by ...    1.44 s              22
+Case 8: Substances inhibiting protein...    0.34 s           9,981
+Case 9: Pharmacological roles for sub...    0.16 s             149
+Case 10: For each protein, the number...  208.06 s          10,183
+Case 11: Top five diseases commonly m...    1.35 s               5
+Case 12: Three most recent references...    4.96 s               3
+Case 13: Top 20 genes co-mentioned wi...    0.15 s              20
+Case 14: Top ten diseases co-occurrin...    0.05 s              10
+Case 15: Chemicals commonly mentioned...    0.31 s           1,000
+Case 16: Chemicals co-mentioned with ...   21.56 s             274
+
+TOTAL   for 16 queries                    343.53 s          35,775
+AVERAGE for 16 queries                     21.47 s           2,236
+```
+
+
+
+
 # Setting up a SPARQL endpoint with QLever
 
 Install the `qlever` script following the instructions https://github.com/ad-freiburg/qlever-control (this is a matter of a few minutes, no need to compile anything). Make sure that the `PATH` to the `qlever` script is set and that you are in a fresh directory with no other content. Then do:
