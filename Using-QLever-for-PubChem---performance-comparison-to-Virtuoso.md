@@ -1,11 +1,10 @@
 # Performance comparison QLever vs. Virtuoso
 
-The following is a performance comparison between QLever and Virtuoso, carried out on an *AMD Ryzen 9 7950X 16-Core* processor with *128 GB* RAM and *2 x 4 TB* NVMe SSD (RAID 0). The performance is measured on the 16 use cases from https://pubchem.ncbi.nlm.nih.gov/docs/rdf-use-cases, with minor modifications [1]. Exactly the same queries were run for QLever and for Virtuoso. For both engines, the complete result was downloaded as TSV. The number of result rows was the same for each query.
+The following is a performance comparison between QLever and Virtuoso, carried out on an *AMD Ryzen 9 7950X 16-Core* processor with *128 GB* RAM and *2 x 4 TB* NVMe SSD (RAID 0). The performance is measured on the 16 use cases from https://pubchem.ncbi.nlm.nih.gov/docs/rdf-use-cases, with minor modifications [1]. Exactly the same queries were run for QLever and for Virtuoso. For both engines, the complete result was downloaded as TSV. The number of result rows was the same for each query. Before running each benchmark, disk caches were cleared using *sudo bash -c "sync; sleep 5; echo 3 > /proc/sys/vm/drop_caches"*. Regarding the engine-internal caching, see below.
 
 ## Results for QLever
 
-QLever was used in the version from 04.10.2024 (commit hash 77ea2c6), with PR #1537 merged to make it simpler to assign one graph per input file. Notable settings in the *Qleverfile* were *MEMORY_FOR_QUERIES = 40G* (use at most that much memory for query processing) and *QUERY_PLANNING_BUDGET = 1500* (if there are more than this many connected subgraphs, switch to greedy query planning).
-
+QLever was used in the version from 04.10.2024 (commit hash 77ea2c6), with PR #1537 merged to make it simpler to assign one graph per input file. Notable settings in the *Qleverfile* were *MEMORY_FOR_QUERIES = 40G* (use at most that much memory for query processing) and *QUERY_PLANNING_BUDGET = 1500* (if there are more than this many connected subgraphs, switch to greedy query planning). QLever's internal query cache was *cleared* before each query.
 ```
 qlever example-queries --query-ids 1-16 --download-or-count download --sparql-endpoint localhost:7023
 
@@ -32,7 +31,7 @@ AVERAGE for 16 queries                      1.57 s           2,236
 
 ## Results for Virtuoso
 
-Virtuoso was used in version *7.2.14-rc1.3240-pthreads as of Oct  5 2024 (a52d25b1d)*. Notable settings in *virtuoso.ini* were *ThreadsPerQuery = 4*, *NumberOfBuffers = 5450000* and *MaxDirtyBuffers = 4000000*.
+Virtuoso was used in version *7.2.14-rc1.3240-pthreads as of Oct  5 2024 (a52d25b1d)*. Notable settings in *virtuoso.ini* were *ThreadsPerQuery = 4*, *NumberOfBuffers = 5450000* and *MaxDirtyBuffers = 4000000*. Virtuoso's internal query cache was *not* cleared before each query because we are not aware of any reliable way to do that.
 
 ```
 qlever example-queries --query-ids 1-16 --download-or-count download --sparql-endpoint localhost:8890/sparql
