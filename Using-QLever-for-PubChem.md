@@ -57,6 +57,7 @@ TOTAL   for 16 queries                    343.53 s          35,775
 AVERAGE for 16 queries                     21.47 s           2,236
 ```
 
+[1] For Cases 5, 6, 7, 8, 9, 16, the part before the final FILTER was put in { ... } due to a minor bug in QLever, which will be fixed soon. This change does not affect the query processing times for Virtuoso. You can inspect and try out the queries on https://qlever.cs.uni-freiburg.de/pubchem, or download them via https://qlever.cs.uni-freiburg.de/api/examples/pubchem.
 
 
 
