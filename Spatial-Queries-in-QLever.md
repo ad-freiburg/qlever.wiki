@@ -75,3 +75,9 @@ SELECT * WHERE {
 ```
 
 Try it: <https://qlever.cs.uni-freiburg.de/osm-planet/swauai>
+
+## QLever-internal functions
+
+### `ql:isGeoPoint`
+
+QLever stores valid geographic points efficiently by embedding the coordinates directly into the `ValueId` (for more information, [see here](https://github.com/ad-freiburg/qlever/wiki/QLever's-IDs-for-IRIs-and-literals)). The internal function `ql:isGeoPoint(?p)` returns a boolean that is true if and only if `?p` is a point from `geo:wktLiteral` that is embedded in the `ValueId`.
