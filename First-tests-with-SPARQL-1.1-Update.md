@@ -6,6 +6,12 @@ To test the functionality, you need the access token used for starting the serve
 
 The tests were run on `indus` on `wikidata.ssd/index.2024-10-31`.
 
+## TLDR
+
+In the current (first) version, updates are processed at a speed of around `2 µs / triple`. For each `1%` change in the input data, query times slow down by about `2%`.
+
+Not bad for starters + there is still a lot of room improvement regarding both figures.
+
 ## Remove random elements from wdt:P31 and check the correctness
 
 Each of the following updates or queries clears the cache before executing and outputs the elapsed time in seconds. In addition, each update outputs "Update successful" and each query outputs the result size. Each update also clears the cache after executing.
@@ -26,6 +32,6 @@ The third query removes `17,115,625` random triples from `wdt:P31`. It takes aro
 
 `qlever clear-cache 2> /dev/null && /usr/bin/time -f "\nElapsed time: %es" curl -s -H "Accept: application/qlever-results+json" https://qlever.cs.uni-freiburg.de/api/wikidata-prut --data-urlencode "update=PREFIX wdt: <http://www.wikidata.org/prop/direct/> DELETE { ?s wdt:P31 ?o } WHERE { { SELECT ?s ?o WHERE { ?s wdt:P31 ?o } ORDER BY RAND() LIMIT 17115625 } }" --data-urlencode "access-token=wikidata_R8VkeqQRYnlW" && qlever clear-cache 2> /dev/null`
 
-The fourth query is a repetition of the first query. It now says that the `wdt:P31` predicate has `100,000,000` triples, which is correct. It takes around `2.0s`, that is, around 30% more than the first query. This additional time is the overhead currently incurred by considering the delta triples. Note that the update affected around 15% of the data relevant for this query, which is a lot. Typical update queries affect only a small fraction of the data.
+The fourth query is a repetition of the first query. It now says that the `wdt:P31` predicate has `100,000,000` triples, which is correct. It takes around `2.0s`, that is, around `30%` more than the first query. This additional time is the overhead currently incurred by considering the delta triples. Note that the update affected around `15%` of the data relevant for this query, which is a lot. Typical update queries affect only a small fraction of the data.
 
 `qlever clear-cache 2> /dev/null && /usr/bin/time -f "Elapsed time: %es" curl -s https://qlever.cs.uni-freiburg.de/api/wikidata-prut -H "Accept: application/qlever-results+json" -d "send=0" --data-urlencode "query=PREFIX wdt: <http://www.wikidata.org/prop/direct/> SELECT ?s ?o WHERE { ?s wdt:P31 ?o }" | jq .resultsize | numfmt --grouping`
