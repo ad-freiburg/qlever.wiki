@@ -4,6 +4,8 @@ SPARQL 1.1 Update is now ready in a first version. For now, one still needs to m
 
 To test the functionality, you need the access token used for starting the server. This is needed for all privileged operations, which an update of course is (normal users should only have read-only access, and not be able to modify the dataset). The following tests assume `access-token=wikidata_R8VkeqQRYnlW`, which is *not* the access token for the official instance at https://qlever.cs.uni-freiburg.de/wikidata.
 
+The tests were run on `indus` on `wikidata.ssd/index.2024-10-31`.
+
 ## Remove random elements from wdt:P31 and check the correctness
 
 Each of the following updates or queries clears the cache before executing and outputs the elapsed time in seconds. In addition, each update outputs "Update successful" and each query outputs the result size. Each update also clears the cache after executing.
