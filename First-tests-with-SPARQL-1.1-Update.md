@@ -1,10 +1,10 @@
-# Status Quo 11.11.2024
+# First performance tests on 15.11.2024
 
-SPARQL 1.1 Update is now ready in a first version. For now, one still needs to merge https://github.com/ad-freiburg/qlever/pull/1608 and https://github.com/ad-freiburg/qlever/pull/1597 into the current master, but they will become a part of the master over the next few days.
+As of 15.11.2024, QLever has basic support for SPARQL 1.1 Update, see https://github.com/ad-freiburg/qlever/wiki/QLever-support-for-SPARQL-1.1-Update . The following is a log of a first performance test, carried out a few days before the last missing pull request was merged into the QLever master.
 
 To test the functionality, you need the access token used for starting the server. This is needed for all privileged operations, which an update of course is (normal users should only have read-only access, and not be able to modify the dataset). The following tests assume `access-token=wikidata_R8VkeqQRYnlW`, which is *not* the access token for the official instance at https://qlever.cs.uni-freiburg.de/wikidata.
 
-The tests were run on `indus` on `wikidata.ssd/index.2024-10-31`.
+The tests were run on our local machine `indus` (AMD Ryzen 9 7950X 16-Core, 7.1T NVMe SSD) on `wikidata.ssd/index.2024-10-31`.
 
 ## TLDR
 
