@@ -1,4 +1,21 @@
-SPARQL 1.1 Update was always on QLever's agenda. 
+# Update 15.11.2024
+
+As of https://github.com/ad-freiburg/qlever/pull/1608, which was merged into the QLever master on 15.11.2024, QLever has basic support for SPARQL 1.1 Update. In particular, QLever now supports the following four core SPARQL update operations:
+
+```
+INSERT DATA { ... }
+DELETE DATA { ... }
+INSERT { ... } WHERE { ... }
+DELETE { ... } WHERE { ... }
+```
+
+This is now being thoroughly evaluated and expanded. A first performance evaluation can be found on https://github.com/ad-freiburg/qlever/wiki/First-tests-with-SPARQL-1.1-Update .
+
+Two important features that are currently still missing, but will be added soon: (1) only a single update per request is allowed, not multiple updates that are treated atomically (that is, they either all succeed or all fail); (2) updates are not yet persistent and need to be remembered outside of QLever in case of a server crash and restart. 
+
+Most of the other missing features are syntactic sugar in the sense that they can be simulated by the four core operations above. But they will of course be added, too.
+
+# Update 06.09.2024
 
 A first proof of concept for SPARQL 1.1 Update was implemented in **March 2023**, see https://github.com/ad-freiburg/qlever/pull/916. It supported updates via a special syntax. The goal of that first version was to evaluate the efficiency of various design choices. In the following months, many preparatory changes deep down in QLever's index data structures and index processing routines were made.
 
