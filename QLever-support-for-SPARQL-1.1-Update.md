@@ -1,6 +1,6 @@
 # Update 15.11.2024
 
-As of https://github.com/ad-freiburg/qlever/pull/1608, which was merged into the QLever master on 15.11.2024, QLever has basic support for SPARQL 1.1 Update. In particular, QLever now supports the following four core SPARQL update operations:
+**QLever now has basic support for SPARQL 1.1 Update**, as of https://github.com/ad-freiburg/qlever/pull/1608, which was merged into the QLever master on 15.11.2024. In particular, QLever now supports the following four core SPARQL 1.1 Update operations:
 
 ```
 INSERT DATA { ... }
