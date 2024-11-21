@@ -9,7 +9,7 @@ INSERT { ... } WHERE { ... }
 DELETE { ... } WHERE { ... }
 ```
 
-This is now being thoroughly evaluated and expanded. A first performance evaluation can be found on https://github.com/ad-freiburg/qlever/wiki/First-tests-with-SPARQL-1.1-Update .
+This is now being thoroughly evaluated and expanded. A first performance evaluation can be found on https://github.com/ad-freiburg/qlever/wiki/First-tests-with-SPARQL-1.1-Update . The current update speed is 0.5 million triples / second, which is already sufficient for Wikidata ([10 - 30 million page edits per month](https://stats.wikimedia.org/#/wikidata.org/contributing/edits/normal|bar|2-year|~total|monthly). The speed will very likely improve in future versions.
 
 Two important features that are currently still missing, but will be added soon: (1) only a single update per request is allowed, not multiple updates that are treated atomically (that is, they either all succeed or all fail); (2) updates are not yet persistent and need to be remembered outside of QLever in case of a server crash and restart. 
 
