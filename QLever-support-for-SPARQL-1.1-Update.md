@@ -9,7 +9,7 @@ INSERT { ... } WHERE { ... }
 DELETE { ... } WHERE { ... }
 ```
 
-This is now being thoroughly evaluated and expanded. A first performance evaluation can be found on https://github.com/ad-freiburg/qlever/wiki/First-tests-with-SPARQL-1.1-Update . The current update speed is 0.5 million triples / second, which is already sufficient for Wikidata ([10 - 30 million page edits per month](https://stats.wikimedia.org/#/wikidata.org/contributing/edits/normal|bar|2-year|~total|monthly). The speed will very likely improve in future versions.
+This is now being thoroughly evaluated and expanded. A first performance evaluation can be found on https://github.com/ad-freiburg/qlever/wiki/First-tests-with-SPARQL-1.1-Update . The current update speed is 0.5 million triples / second, which is already sufficient for Wikidata ([10 - 30 million page edits per month](https://stats.wikimedia.org/#/wikidata.org/contributing/edits/normal|bar|2-year|~total|monthly)). The speed will very likely improve in future versions.
 
 Two important features that are currently still missing, but will be added soon: (1) only a single update per request is allowed, not multiple updates that are treated atomically (that is, they either all succeed or all fail); (2) updates are not yet persistent and need to be remembered outside of QLever in case of a server crash and restart. 
 
@@ -17,7 +17,7 @@ Most of the other missing features are syntactic sugar in the sense that they ca
 
 # Update 06.09.2024
 
-A first proof of concept for SPARQL 1.1 Update was implemented in **March 2023**, see https://github.com/ad-freiburg/qlever/pull/916. It supported updates via a special syntax. The goal of that first version was to evaluate the efficiency of various design choices. In the following months, many preparatory changes deep down in QLever's index data structures and index processing routines were made.
+A first proof of concept for SPARQL 1.1 Update was implemented by **March 2023**, see https://github.com/ad-freiburg/qlever/pull/916. It supported updates via a special syntax. The goal of that first version was to evaluate the efficiency of various design choices. In the following months, many preparatory changes deep down in QLever's index data structures and index processing routines were made.
 
 A first functional version for SPARQL 1.1 Update (with standard-conform syntax) has been available since **May 2024**, see https://github.com/ad-freiburg/qlever/pull/1351. It supports the four principle ways to add or delete triples: `INSERT DATA`, `DELETE DATA`, `INSERT ... WHERE`, and `DELETE ... WHERE`.
 
