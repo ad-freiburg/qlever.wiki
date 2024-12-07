@@ -80,7 +80,7 @@ The following configuration parameters are provided in the `SERVICE` as triples 
 | `numNearestNeighbors` | integer | The maximum number of nearest neighbor points from `right` for every point from `left` |
 | `maxDistance` | integer | The maximum distance in meters between points from `left` and `right` to be included in the result. |
 | `bindDistance` | variable | An otherwise unbound variable name which will be used to give the distance in kilometers between the result point pairs. |
-| `payload` | variable | Variable from the group graph pattern inside the `SERVICE` to be included in the result. `right` is automatically included. This parameter may be repeated to include multiple variables. |
+| `payload` | variable or IRI `<all>` | Variable from the group graph pattern inside the `SERVICE` to be included in the result. `right` is automatically included. This parameter may be repeated to include multiple variables. For all variables use `<all>`. If `right` is given outside of the `SERVICE` do not use this parameter. |
 
 
 ### Example: Railway stations and supermarkets
