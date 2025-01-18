@@ -97,16 +97,19 @@ sudo apt-get update
 sudo apt-get install -y stardog=10.0.1
 sudo apt-get install bash-completion
 source /opt/stardog/bin/stardog-completion.sh
-sed -i 's/UseParallelOldGC/UseParallelGC/' /opt/stardog/bin/helpers.sh
-export STARDOG_SERVER_JAVA_ARGS="-Xms20g -Xmx20g"
-export STARDOG_PROPERTIES=$(pwd) && echo "memory.mode = bulk_load" > stardog.properties
+sudo sed -i 's/UseParallelOldGC/UseParallelGC/' /opt/stardog/bin/helpers.sh
+export PATH=$PATH:/opt/stardog/bin/
+export STARDOG_SERVER_JAVA_ARGS="-Xms20g -Xmx20g -XX:MaxDirectMemorySize=20G -Djava.io.tmpdir=\"$(pwd)\""
 
+export STARDOG_PROPERTIES="$(pwd)/stardog.properties" && echo "memory.mode = bulk_load" > ${STARDOG_PROPERTIES}
 stardog-admin server start
 stardog-admin db create -n dblp dblp.ttl.gz
 stardog-admin server stop
-rm -f stardog.properties
-sudo bash -c "sync; sleep 5; echo 3 > /proc/sys/vm/drop_caches"
+
+echo "memory.mode = read_optimized" > ${STARDOG_PROPERTIES}
 stardog-admin server start --disable-security
+stardog-admin metadata set -o query.all.graphs=true -- dblp
+sudo bash -c "sync; sleep 5; echo 3 > /proc/sys/vm/drop_caches"
 qlever example-queries --get-queries-cmd "cat queries.tsv" --download-or-count download --sparql-endpoint localhost:5820/dblp/query
 ```
 
@@ -121,8 +124,9 @@ graphdb-10.6.2/bin/console
 > create graphdb   [ID = dblp, rest = default]
 > quit
 graphdb-10.6.2/bin/importrdf preload -f -i dblp dblp.ttl.gz
-sudo bash -c "sync; sleep 5; echo 3 > /proc/sys/vm/drop_caches"
+
 graphdb-10.6.2/bin/graphdb
+sudo bash -c "sync; sleep 5; echo 3 > /proc/sys/vm/drop_caches"
 curl -s localhost:7200/repositories/dblp --data-urlencode 'query=SELECT * { ?s ?p ?o } LIMIT 1'   [minimal warmup]
 qlever example-queries --get-queries-cmd "cat queries.tsv" --download-or-count download --sparql-endpoint localhost:7200/repositories/dblp
 ```
