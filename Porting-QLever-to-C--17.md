@@ -14,3 +14,17 @@ This subsection documents aspects, in which `range-v3` is not a simple drop-in r
 * Write a small standalone test program that uses the `range-v3` library and verify that (in C++-17-mode) this library in principle works on GCC 8.3.
 * Replace the remaining occurences of range algorithms and views (all functions and types in the namespace `std::ranges/std::views`.)
 * Do **not** replace the usage of range concepts (`std::ranges::range`, `std::ranges::forward_ranges` etc.), because they additionally require the rewriting of the surrounding concept techniques.
+
+## Backporting other standard library functions and types
+There are some small and not so small functions and types that are new to C++20 and currently used in QLever, those can (and have to) be reimplemented in C++17. A (currently still incomplete list) follows:
+* functions : `std::shift_left`, `std::shift_right` , `std::erase(_if)`, `std::bit_cast`, `std::addressof`, ...
+* types and classes: `std::span`.
+#### Notes:
+* Most elements of the above lists can be implemented with limited effort, with the following caveats:
+* 
+* The low-level utils like `bit_cast` and `addressof` can be implemented in C++17 (see the "possible implementation section" on [cppreference](cppreference.com), but they can't be `constexpr`. We have to figure out, whether this is a problem with its current usages in QLever.
+* For `std::span` QLever currently only uses the case of a `dynamic` extent, and not the full interface. Here we can start with a simple implementation that just stores two pointers `begin()` and `end()` and then has the required interface.
+#### Implementation guidelines:
+* The replacements should be implemented in the `ql::`namespace and in header files in the `src/backports` folder in headers with the same name as the corresponding C++ header. For example, `std::span` is in the `<span>` header, so `ql::span` should be implemented in `src/backports/span.h`.
+* I suggest starting with `std::span` (some typing, but conceptually simple) and `std::erase/std::erase_if` (rather simple, no implications).
+
