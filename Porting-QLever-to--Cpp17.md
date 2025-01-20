@@ -65,5 +65,11 @@ static constexpr bool small = sizeof(T) < 3;
 // above anymore, but have to rewrite the template.
 ```
 * `CPP_ret` (used to rewrite return types of `auto` functions), See the usage in `src/engine/sparqlExpressions/LiteralExpression.h`, there shouldn't be too much use for it.
+* `CPP_concept_ref` etc. (used to define concepts that use `requires` clauses like `requires(T t) { t.begin(); }` has yet to be documented.
 
 * `QL_CONCEPT_OR_NOTHING`, `QL_CONCEPT_OR_TYPENAME`, completely documented in  `src/backports/concepts.h`, see there.
+#### Notes and caveats
+* We currently do not yet have macros to deal with templates that are declared and defined in separate places (For concepts, the constraint has to be in both places, for `enable_if` only in the declaration). Currently work with `QL_CONCEPT_OR_TYPENAME` for these cases where possible, or collect the places where this is necessary, such that we can decide on how to move forward there.
+#### First steps and implementation guides
+* There are quite some custom concepts in the `util/TypeTraits.h` file. For each of them, make it a `CPP_concept` and rewrite all its usages to `CPP_template` such that the GitHub actions check with `-DUSE_CPP_17_BACKPORTS=ON` works.
+* Rewrite the places where concepts from `std::ranges` are used (e.g. `std::ranges::range` or `std::ranges::forward_range`) using `CPP_template`, then the `std::ranges` can be replaced by `ql::ranges`.
