@@ -28,3 +28,42 @@ There are some small and not so small functions and types that are new to C++20 
 * The replacements should be implemented in the `ql::`namespace and in header files in the `src/backports` folder in headers with the same name as the corresponding C++ header. For example, `std::span` is in the `<span>` header, so `ql::span` should be implemented in `src/backports/span.h`.
 * I suggest starting with `std::span` (some typing, but conceptually simple) and `std::erase/std::erase_if` (rather simple, no implications).
 
+## Backporting Concepts
+* `C++20` introduces `concepts` and `constraints` that are a superior replacement of older SFINAE techniques such as `std::enable_if` and `std::void_t`.
+* The `range-v3` library (included in QLever) as well as QLever itself provide a set of MACROS that expand to `concepts` in `C++20`-mode and to `std::enable_if` in `C++17`-mode. 
+* These macros can all be included via `#include "backports/concepts.h`.
+
+#### Explanation and examples for the backporting macros.
+All of the backport macros are already used in QLever, so you can also grep the codebase for example usages.
+* `CPP_template` (define a template declaration with constraints on the type)
+```
+// C++20, variant a
+template <std::integral T, std::floating_point F>  // `std::integral` and `std::floating_point` are concepts.
+class C{};
+// C++20, variant b
+template <typename T, typename F> requires (std::integral<T> && std::floating_point<F>)
+class D{};
+// The corresponding rewrite using `CPP_template`. Note the usage of `CPP_and`.
+CPP_template(typename T, typename F)(requires std::integral<T> CPP_and std::floating_point<F>)
+class E{};
+```
+* `CPP_and` -> See above, used to rewrite an conjunction `&&` inside constraints.
+* `CPP_concept` define a concept
+```
+// Rewrite as follows:
+template <typename T>
+CPP_concept small = sizeof(T) < 3;
+// This is equivalent in C++20 mode to
+template <typename T>
+concept small = sizeof(T) < 3;
+// And in C++17 mode to
+template <typename T>
+static constexpr bool small = sizeof(T) < 3;
+
+// NOTE: As soon as you rewrite one of the concepts using `CPP_concept` , 
+// then you can't use it in `variant A` of the `CPP_template` example 
+// above anymore, but have to rewrite the template.
+```
+* `CPP_ret` (used to rewrite return types of `auto` functions), See the usage in `src/engine/sparqlExpressions/LiteralExpression.h`, there shouldn't be too much use for it.
+
+* `QL_CONCEPT_OR_NOTHING`, `QL_CONCEPT_OR_TYPENAME`, completely documented in  `src/backports/concepts.h`, see there.
