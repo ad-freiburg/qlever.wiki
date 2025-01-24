@@ -47,6 +47,17 @@ class D{};
 CPP_template(typename T, typename F)(requires std::integral<T> CPP_and std::floating_point<F>)
 class E{};
 ```
+* `CPP_template_def` Used for template definitions or redeclarations that come after the initial declaration, for example
+```
+// in something.h
+CPP_template(typename T) (requires someConstraint<T>)
+void doSomething(); // declaration
+
+// in something.cpp
+CPP_template_def(typename T) (requires someConstraint<T>) // using `CPP_template` would lead to compiler erros in 17-mode
+void doSomething() {...} // definition
+```
+
 * `CPP_and` -> See above, used to rewrite an conjunction `&&` inside constraints.
 * `CPP_concept` define a concept
 ```
