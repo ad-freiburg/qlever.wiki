@@ -62,6 +62,7 @@ void doSomething() {...} // definition
 * `CPP_concept` define a concept
 
 * `CPP_template_2`, `CPP_ret`, `CPP_member`, `CPP_auto_member`: When a class already has been constrained using `CPP_template` you cannot use the same macro again for additionally constraining member functions. In that case you can use the following patterns:
+NOTE: The `CPP_template_2` macro will be merged soon, it is currently part of [this PR](https://github.com/ad-freiburg/qlever/pull/1788)
 ```
 template <typename T> requires (sizeof(T) <= 4)
 class C {
@@ -75,7 +76,6 @@ class C {
   template <typename F> requires (Something<F, T>
   auto i() {} // Additional template parameter + `auto`
 };  
-
 // Those are rewritten as follows:
 CPP_template (typename T) (requires (sizeof(T) <= 4))
 class C {
