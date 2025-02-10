@@ -61,6 +61,35 @@ void doSomething() {...} // definition
 * `CPP_and` -> See above, used to rewrite an conjunction `&&` inside constraints.
 * `CPP_concept` define a concept
 ```
+* `CPP_template_2`, `CPP_ret`, `CPP_member`, `CPP_auto_member: When a class already has been constrained using `CPP_template` you cannot use the same macro again for additionally constraining member functions. In that case you can use the following patterns:
+```
+template <typename T> requires (sizeof(T) <= 4)
+class C {
+  template <typename F> requires (Something<F>)
+  void f(F arg) {}
+
+  void g() requires Something<T> {} // only exists for some `T`
+
+  auto h() requires Something<T> {...} // additionally `auto` returned.
+
+  template <typename F> requires (Something<F, T>
+  auto i() {} // Additional template parameter + `auto`
+};  
+
+// Those are rewritten as follows:
+CPP_template (typename T) (requires (sizeof(T) <= 4))
+class C {
+  CPP_template_2(typename F)(requires Something<F>)  
+
+  CPP_member auto g() ->CPP_ret(void)(requires Something<T>) {} // only exists for some `T`
+
+  CPP_auto_member(h)()(requires Something<T>) {...} // additionally `auto` returned.
+
+  CPP_template_2(typename F)(requires (Something<F, T>))
+  auto i() {} // Additional template parameter + `auto`
+};  
+```
+Note: The `CPP_(auto)_member` cases could also be rewritten using `CPP_template_2`, but the above macros are to be preferred as they are more robust on different (in particular older) compilers and also lead to better code generation in C++20 mode.
 // Rewrite as follows:
 template <typename T>
 CPP_concept small = sizeof(T) < 3;
