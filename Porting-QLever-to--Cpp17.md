@@ -61,7 +61,8 @@ void doSomething() {...} // definition
 * `CPP_and` -> See above, used to rewrite an conjunction `&&` inside constraints.
 * `CPP_concept` define a concept
 ```
-* `CPP_template_2`, `CPP_ret`, `CPP_member`, `CPP_auto_member: When a class already has been constrained using `CPP_template` you cannot use the same macro again for additionally constraining member functions. In that case you can use the following patterns:
+
+* `CPP_template_2`, `CPP_ret`, `CPP_member`, `CPP_auto_member`: When a class already has been constrained using `CPP_template` you cannot use the same macro again for additionally constraining member functions. In that case you can use the following patterns:
 ```
 template <typename T> requires (sizeof(T) <= 4)
 class C {
