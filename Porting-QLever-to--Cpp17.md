@@ -113,3 +113,16 @@ static constexpr bool small = sizeof(T) < 3;
 #### First steps and implementation guides
 * There are quite some custom concepts in the `util/TypeTraits.h` file. For each of them, make it a `CPP_concept` and rewrite all its usages to `CPP_template` such that the GitHub actions check with `-DUSE_CPP_17_BACKPORTS=ON` works.
 * Rewrite the places where concepts from `std::ranges` are used (e.g. `std::ranges::range` or `std::ranges::forward_range`) using `CPP_template`, then the `std::ranges` can be replaced by `ql::ranges`.
+
+## Replacing `cppcoro::generator<T>` by manually implemented `InputRange`s
+* Almost all occurences of C++20 coroutines in QLever are generators (similar to Python generators), that can yield values to the caller, and then later resume their execution.
+* Technically those are socalled `input ranges` that have `begin()` and `end()  functions s.t. they can be iterated *exactly once*. In particular, there can only be a single call to `begin()`.
+*  To easily convert the generators, we have prepared Several utilities at the end of the `util/Iterators.h` file, which have example usages in the unit tests in `test/IteratorTest.cpp`
+* These templates are `InputRangeMixin` (the most efficient for low-level generators), `InputRangeFromGet` (the easiest to use) and `InputRangeTypeErased` (adds an indirection, but yields a common type for different ranges with the same `value_type`.
+
+### Where to start
+* We currently implement QLever's lazy operations (subclasses of `Operation.h` in the `src/engine` directory) via `generators`, that are then already converted to a `InputRangeTypeErased`, so it suffices to locally convert the generators (I suggest an `InputRangeFromGet`), and everything will still work.
+* Sometimes the rewriting can be made much simpler if you also make use of the `ql::ranges` library to convert a generator (or a part of it) to ranges which you then concatenate etc.
+* In the `engine/sparqlExpressions` there are some low-level generators, which can be directly rewritten using `InputRangeMixin` for best code generation.
+* In the `CompressedRelation.cpp` class, which interacts with the `IndexScan` and `Join` classes, we use generators that have an additional `Details` struct that can be queried. These details would probably also have to be registered in the `InputRangeTypeErased` which is not too hard, but requires a little bit of advanced template knowledge.
+* The exporting of query results (in `ExportQueryExecutionTrees.cpp`) uses the stream generator from `util/stream_generator.h` which automatically concatenates and batches the exported strings. Porting this utility is a somewhat larger task, as it has non-local effects (the places where it is used also have to be rewritten one by one).
