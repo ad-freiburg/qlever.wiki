@@ -1,6 +1,8 @@
 **QLever aims to support the full SPARQL 1.1 standard and is not far away from it anymore**
 
-Last year, we received funding to make QLever fully compliant with the SPARQL 1.1 standard. The deadline is 30.06.2025. Our goal is to not only implement the standard, but to do so in a way that maintains QLever outstanding efficiency. The vast majority of features is already implemented. Here is an overview over all the features, grouped according to the test suite https://www.w3.org/2009/sparql/docs/tests
+Last year, we received funding to make QLever fully compliant with the SPARQL 1.1 standard. The deadline is 30.06.2025. Our goal is to not only implement the standard, but to do so in a way that maintains QLever outstanding efficiency. The vast majority of features is already implemented. Here is an overview over all the features, grouped according to the test suite https://www.w3.org/2009/sparql/docs/tests . Last updated on 20.02.2025.
+
+**TLDR:** Most features are implemented, with still a few subtle deviations from the standard here and there; SPARQL 1.1 Update is implemented in its basic form but still work in progress; named graphs are implemented but are not yet efficient when a permutation sorted by G is required.
 
 | Feature group   | What's missing if anything |
 |:----------------|:---------------------------|
