@@ -18,7 +18,7 @@ Last year, we received funding to make QLever fully compliant with the SPARQL 1.
 | CSV & TSV       | all checks pass |
 | Cast            | all checks pass [1] |
 | JSON            | all checks pass [1] |
-[ Delete-insert   | Multiple updates in one request are not yet supported |
+| Delete-insert   | Multiple updates in one request are not yet supported |
 | Delete-data     | two tests fail with assertion error |
 | Drop            | not yet implemented |
 | Basic-update    | some checks involving blank nodes fail |
@@ -35,7 +35,7 @@ Last year, we received funding to make QLever fully compliant with the SPARQL 1.
 
 # The rest of this page was last updated in August 2024 (and is kept here for historical reference)
 
-# SPARQL 1.1 features that are not yet implemented, with a workaround or an estimate of when they will be implemented
+## SPARQL 1.1 features that are not yet implemented, with a workaround or an estimate of when they will be implemented
 
 **Feature:** QLever currently does not support named graphs (`GRAPH`, `FROM`, `FROM NAMED`).<BR>
 **Plan:** We are currently working on it, see [PR #1337](https://github.com/ad-freiburg/qlever/pull/1337). Expected to be available by July.
@@ -58,7 +58,7 @@ Last year, we received funding to make QLever fully compliant with the SPARQL 1.
 **Feature:** QLever does not yet support `ASK`.<BR>
 **Workaround:** This can also be easily simulated using an ordinary `SELECT` query. For example, instead of `DESCRIBE { ?subject wdt:P31 wd:Q5 . ?subject wdt:P31 wd:Q16521 }` one can equivalently write `SELECT (COUNT(*) > 0 AS ?exists) { ?subject wdt:P31 wd:Q5 . ?subject wdt:P31 wd:Q16521 }`.
 
-# SPARQL 1.1 Features that used to be missing, but were added in the meantime
+## SPARQL 1.1 Features that used to be missing, but were added in the meantime
 
 SOLVED BY [PR #1366](https://github.com/ad-freiburg/qlever/pull/1366): Support for `UUID`/`STRUUID`
 
