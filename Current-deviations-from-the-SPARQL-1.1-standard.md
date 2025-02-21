@@ -1,4 +1,37 @@
-QLever aims to support the full SPARQL 1.1 standard and is not far away from it anymore.
+**QLever aims to support the full SPARQL 1.1 standard and is not far away from it anymore**
+
+Last year, we received funding to make QLever fully compliant with the SPARQL 1.1 standard. The deadline is 30.06.2025. Our goal is to not only implement the standard, but to do so in a way that maintains QLever outstanding efficiency. The vast majority of features is already implemented. Here is an overview over all the features, grouped according to the test suite https://www.w3.org/2009/sparql/docs/tests
+
+| Feature group   | What's missing if anything |
+|:----------------|:---------------------------|
+| Exists          | all checks pass |
+| Property paths  | error for certain complex paths involving the empty path or negation |
+| Construct       | all check pass |
+| Entailment      | not yet implemented |
+| Grouping        | all checks pass [1] |
+| Aggregates      | all checks pass [1] |
+| Service         | variable endpoint not yet supported |
+| Functions       | still a few subtle deviations from the standard, some intended, some need fixing |
+| Bind            | all checks pass [1] |
+| CSV & TSV       | all checks pass |
+| Cast            | all checks pass [1] |
+| JSON            | all checks pass [1] |
+[ Delete-insert   | Multiple updates in one request are not yet supported |
+| Delete-data     | two tests fail with assertion error |
+| Drop            | not yet implemented |
+| Basic-update    | some checks involving blank nodes fail |
+| Update-silent   | not yet implemented |
+| Clear           | not yet implemented |
+| Delete          | some checks involving `WITH` and `USING` fail |
+| Add             | not yet implemented |
+| Copy            | not yet implemented |
+| Protocol        | PUT not yet implemented + "SparqlJSON export is not supported for CONSTRUCT queries" |
+| http-rdf-update | GraphStoreProtocol not yet implemented |
+
+[1] QLever currently represents all integers in at most 60 bits. It therefore never outputs integers as `xsd:integer`, but always as `xsd:int`. Most checks in the test suite involving integers expect `xsd:integer`.
+
+
+# The rest of this page was last updated in August 2024 (and is kept here for historical reference)
 
 # SPARQL 1.1 features that are not yet implemented, with a workaround or an estimate of when they will be implemented
 
