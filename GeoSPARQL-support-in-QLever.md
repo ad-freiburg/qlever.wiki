@@ -1,12 +1,12 @@
 QLever has limited support for features from the [OGC GeoSPARQL standard](https://docs.ogc.org/is/22-047r1/22-047r1.html). Additionally, QLever supports some custom spatial querying features.
 
-## GeoSPARQL geometric relations
+## GeoSPARQL Geometric Relations
 
-Ad-hoc calculation of geometric relations (e.g. `geof:sfContains`, `geof:sfIntersects`, ...) is not yet supported. However, for OpenStreetMap data, geometric relations can be precomputed as part of the dataset (e.g. `ogc:sfContains`, `ogc:sfIntersects`, ... triples) using [`osm2rdf`](https://github.com/ad-freiburg/osm2rdf). After precomputation, geometric queries are much faster than ad-hoc methods.
+Ad-hoc calculation of geometric relations using GeoSPARQL functions (e.g. `geof:sfContains`, `geof:sfIntersects`, ...) is not yet supported (we are working on it). However, for OpenStreetMap data, geometric relations can be precomputed as part of the dataset (e.g. `ogc:sfContains`, `ogc:sfIntersects`, ... triples) using [`osm2rdf`](https://github.com/ad-freiburg/osm2rdf). It is also possible to perform an ad-hoc spatial join using our custom `SERVICE` syntax described below.
 
 Geometries from `osm2rdf` are represented as `geo:wktLiteral`s, which can be addressed by `geo:hasGeometry/geo:asWKT`. `osm2rdf` also provides centroids of objects via `geo:hasCentroid/geo:asWKT`. Please note that the geometric relations are given as triples between the OpenStreetMap entities, not the geometries.
 
-### Example: All buildings in the city of Freiburg
+### Example with `osm2rdf`: All Buildings in the City of Freiburg
 
 ```sparql
 PREFIX geo: <http://www.opengis.net/ont/geosparql#>
@@ -23,40 +23,85 @@ SELECT ?osm_id ?hasgeometry WHERE {
 
 Try it: <https://qlever.cs.uni-freiburg.de/osm-planet/7cxklb>
 
-## GeoSPARQL functions
+## GeoSPARQL Functions
 
 Currently QLever implements these functions from GeoSPARQL:
 
-### `geof:distance`
+### `geof:distance`, `geof:metricDistance`
 
-The function `geof:distance(?x, ?y)` currently expects two values with `geo:wktLiteral` datatype, each containing points. It returns the distance in kilometers. Currently, non-point geometries and different units of measurement are unsupported. 
+The function `geof:distance(?a, ?b, ?unit)` currently expects two values with `geo:wktLiteral` datatype (each containing points) and optionally a unit of measurement as an IRI or literal with `xsd:anyURI` datatype. Units are expressed using the `qudt` vocabulary as recommended in the GeoSPARQL standard. If no unit is given, the function returns the distance in kilometers. QLever also supports the `geof:metricDistance(?a, ?b)` function, which takes two points like `geof:distance` but always returns meters.
+
+#### Supported Units
+
+- Meters: `http://qudt.org/vocab/unit/M`
+- Kilometers: `http://qudt.org/vocab/unit/KiloM`
+- Land miles: `http://qudt.org/vocab/unit/MI`
+
+#### Example Query
+
+```sparql
+PREFIX geo: <http://www.opengis.net/ont/geosparql#>
+PREFIX geof: <http://www.opengis.net/def/function/geosparql/>
+PREFIX unit: <http://qudt.org/vocab/unit/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+SELECT * WHERE {
+  BIND ("POINT(7.8412948 47.9977308)"^^geo:wktLiteral AS ?a) # Freiburg Central Railway Station
+  BIND ("POINT(7.8450491 47.9946000)"^^geo:wktLiteral AS ?b) # Freiburg University Library
+
+  BIND (geof:distance(?a, ?b, unit:M) AS ?d_meters) # 446.363 m
+  BIND (geof:distance(?a, ?b, "http://qudt.org/vocab/unit/M"^^xsd:anyURI) AS ?d_meters2) # 446.363 m
+  BIND (geof:metricDistance(?a, ?b) AS ?d_meters3) # 446.363 m
+  BIND (geof:distance(?a, ?b, unit:KiloM) AS ?d_kilometers) # 0.446363 km
+  BIND (geof:distance(?a, ?b, "http://qudt.org/vocab/unit/KiloM"^^xsd:anyURI) AS ?d_kilometers2) # 0.446363 km
+  BIND (geof:distance(?a, ?b, unit:MI) AS ?d_miles) # 0.277357 mi
+  BIND (geof:distance(?a, ?b, "http://qudt.org/vocab/unit/MI"^^xsd:anyURI) AS ?d_miles2) # 0.277357 mi
+
+  # For backward-compatibility
+  BIND (geof:distance(?a, ?b) AS ?d_kilometers3) # 0.446363 km
+}
+```
 
 ### `geof:latitude`, `geof:longitude`
 
 The functions `geof:latitude(?x)` and `geof:longitude(?x)` extract the latitude or longitude coordinate from a valid coordinate point with `geo:wktLiteral` datatype.
 
-## Nearest neighbors search
+#### Example Query
 
-QLever supports a custom fast spatial search operation (currently only for `POINT`s from Well-known-Text). It can be invoked using a `SERVICE` operation to the IRI `<https://qlever.cs.uni-freiburg.de/spatialSearch/>`. Note that this address is not contacted but only used to activate the feature locally.
+```sparql
+PREFIX geo: <http://www.opengis.net/ont/geosparql#>
+PREFIX geof: <http://www.opengis.net/def/function/geosparql/>
+
+SELECT * WHERE {
+  BIND ("POINT(7.8412948 47.9977308)"^^geo:wktLiteral AS ?a) # Freiburg Central Railway Station
+
+  BIND (geof:latitude(?a) AS ?lat) # 47.9977
+  BIND (geof:longitude(?a) AS ?lng) # 7.84129
+}
+```
+
+## QLever Spatial Search
+
+QLever supports a custom fast spatial search operation for geometries from literals with `geo:wktLiteral` datatype. It can be invoked using a `SERVICE` operation to the IRI `<https://qlever.cs.uni-freiburg.de/spatialSearch/>`. Note that this address is not contacted but only used to activate the feature locally.
 
 A spatial query has the following form:
 
 ```sparql
-PREFIX spatialSearch: <https://qlever.cs.uni-freiburg.de/spatialSearch/>
+PREFIX qlss: <https://qlever.cs.uni-freiburg.de/spatialSearch/>
 PREFIX geo: <http://www.opengis.net/ont/geosparql#>
 
 SELECT * WHERE {
   # Arbitrary operations that select ?left_geometry
   ?some_entity geo:hasCentroid/geo:asWKT ?left_geometry .
 
-  SERVICE spatialSearch: {
-    _:config  spatialSearch:algorithm spatialSearch:s2 ;
-              spatialSearch:left ?left_geometry ;
-              spatialSearch:right ?right_geometry ;
-              spatialSearch:numNearestNeighbors 2 ;
-              spatialSearch:maxDistance 500 ;
-              spatialSearch:bindDistance ?dist_left_right ;
-              spatialSearch:payload ?payloadA , ?payloadB .
+  SERVICE qlss: {
+    _:config  qlss:algorithm qlss:s2 ;
+              qlss:left ?left_geometry ;
+              qlss:right ?right_geometry ;
+              qlss:numNearestNeighbors 2 ;
+              qlss:maxDistance 500 ;
+              qlss:bindDistance ?dist_left_right ;
+              qlss:payload ?payloadA , ?payloadB .
     {
       # Any subquery, that selects ?right_geometry, ?payloadA and ?payloadB
       ?some_other_entity geo:hasCentroid/geo:asWKT ?right_geometry .
@@ -70,36 +115,40 @@ The `SERVICE` must include the configuration triples and exactly one group graph
 
 ### Configuration parameters
 
-The following configuration parameters are provided in the `SERVICE` as triples with arbitrary subject. The predicate must be an IRI of the form `<parameter>` or `spatialSearch:parameter`. The parameters `left` and `right` are mandatory. Additionally you must provide either `numNearestNeighbors` or `maxDistance` or both. The remaining parameters are optional.
+The following configuration parameters are provided in the `SERVICE` as triples with arbitrary subject. The predicate must be an IRI of the form `<parameter>` or `qlss:parameter`. The parameters `left` and `right` are mandatory. Additionally you must provide search instructions, either `numNearestNeighbors` or `maxDistance` or `joinType`. The remaining parameters are optional.
 
 | Parameter | Domain | Description |
 |--|--|--|
-| `algorithm` | `baseline`, `s2`, `boundingBox` | The algorithm to use. |
-| `left` | variable | The left join table: *"for every [left] ..."*. Must refer to a column with `POINT`s of `geo:wktLiteral` datatype. |
-| `right` | variable | The right join table: *"... find the closest [right]"*.  Must refer to a column with `POINT`s of `geo:wktLiteral` datatype. |
-| `numNearestNeighbors` | integer | The maximum number of nearest neighbor points from `right` for every point from `left` |
+| `algorithm` | `<baseline>`, `<s2>`, `<boundingBox>`, `<libspatialjoin>` | The algorithm to use. |
+| `left` | variable | The left join table: *"for every [left] geometry ..."*. Must refer to a column with literals of `geo:wktLiteral` datatype. |
+| `right` | variable | The right join table: *"... find the closest/all intersecting/... [right] geometries"*.  Must refer to a column with literals of `geo:wktLiteral` datatype. |
+| `numNearestNeighbors` | integer | The maximum number of nearest neighbor points from `right` for every point from `left`. Only supported by the `baseline` and `s2` algorithms. |
 | `maxDistance` | integer | The maximum distance in meters between points from `left` and `right` to be included in the result. |
 | `bindDistance` | variable | An otherwise unbound variable name which will be used to give the distance in kilometers between the result point pairs. |
 | `payload` | variable or IRI `<all>` | Variable from the group graph pattern inside the `SERVICE` to be included in the result. `right` is automatically included. This parameter may be repeated to include multiple variables. For all variables use `<all>`. If `right` is given outside of the `SERVICE` do not use this parameter. |
+| `joinType` | `<intersects>`, `<covers>`, `<contains>`, `<touches>`, `<crosses>`, `<overlaps>`, `<equals>`, `<within-dist>` | The geometric relation to compute between the `left` and `right` geometries. If `within-dist` is chosen, the `maxDistance` parameter is required. Mandatory when using the `libspatialjoin` algorithm and illegal for all other algorithms.  |
 
+**Note**: The individual algorithms support different subsets of all valid literals of `geo:wktLiteral` datatype. The `libspatialjoin` algorithm supports `POINT`, `LINESTRING`, `POLYGON`, `MULTIPOINT`, `MULTILINESTRING`, `MULTIPOLYGON` and `GEOMETRYCOLLECTION`. The `baseline` and `boundingBox` algorithms support the same literals except `GEOMETRYCOLLECTION`. The `s2` algorithm currently only works with `POINT` literals.
 
-### Example: Railway stations and supermarkets
+**Note**: Geometries except for points currently need to be parsed for every query leading to longer running times. We are working on it.
 
-This example query calculates the three closest supermarkets to every railway station. QLever can answer this hard query with approx. 300 000 results for the entire planet's OpenStreetMap data within ca. 10 seconds on a good consumer PC.
+### Example: Nearest Neighbors Search: Railway Stations and Supermarkets
+
+This example query calculates the three closest supermarkets to every railway station.
 
 ```sparql
 PREFIX geo: <http://www.opengis.net/ont/geosparql#>
 PREFIX osmkey: <https://www.openstreetmap.org/wiki/Key:>
-PREFIX spatialSearch: <https://qlever.cs.uni-freiburg.de/spatialSearch/>
+PREFIX qlss: <https://qlever.cs.uni-freiburg.de/spatialSearch/>
 SELECT * WHERE {
   ?station osmkey:railway "station" ;
            osmkey:name ?name ;
            geo:hasCentroid/geo:asWKT ?station_geometry .
   
-  SERVICE spatialSearch: {
-    _:config  spatialSearch:left ?station_geometry ;
-              spatialSearch:right ?supermarket_geometry ;
-              spatialSearch:numNearestNeighbors 3 .
+  SERVICE qlss: {
+    _:config  qlss:left ?station_geometry ;
+              qlss:right ?supermarket_geometry ;
+              qlss:numNearestNeighbors 3 .
     {
       ?supermarket osmkey:shop "supermarket" ;
                    geo:hasCentroid/geo:asWKT ?supermarket_geometry .
@@ -110,6 +159,38 @@ SELECT * WHERE {
 
 Try it: <https://qlever.cs.uni-freiburg.de/osm-planet/OXupEH>
 
+### Example: Intersection: Railway Lines Crossing Rivers
+
+This query returns all railway line segments in Germany intersecting rivers (no matter whether by bridge, tunnel, etc.).
+
+```sparql
+PREFIX osmkey: <https://www.openstreetmap.org/wiki/Key:>
+PREFIX osmrel: <https://www.openstreetmap.org/relation/>
+PREFIX ogc: <http://www.opengis.net/rdf#>
+PREFIX geo: <http://www.opengis.net/ont/geosparql#>
+PREFIX qlss: <https://qlever.cs.uni-freiburg.de/spatialSearch/>
+
+SELECT DISTINCT ?rail ?rail_geometry WHERE {
+  osmrel:51477 ogc:sfIntersects ?river .
+  ?river osmkey:water "river" .
+  ?river geo:hasGeometry/geo:asWKT ?river_geometry .
+
+  SERVICE qlss: {
+    _:config qlss:algorithm qlss:libspatialjoin ;
+             qlss:left ?river_geometry ;
+             qlss:right ?rail_geometry ;
+             qlss:payload ?rail ;
+             qlss:joinType qlss:intersects .
+    {
+      osmrel:51477 ogc:sfContains ?rail .
+      ?rail osmkey:railway "rail" .
+      ?rail geo:hasGeometry/geo:asWKT ?rail_geometry .
+    }
+  }
+}
+```
+
+Try it: <https://qlever.cs.uni-freiburg.de/osm-planet/5QvF74>
 
 ### Special Predicate `<max-distance-in-meters:m>`
 
