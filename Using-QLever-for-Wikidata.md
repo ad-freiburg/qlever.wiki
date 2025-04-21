@@ -15,7 +15,6 @@ qlever get-data
 qlever index
 qlever start
 qlever ui
-qlever autocompletion-warmup
 ```
 
 # Performance statistics
