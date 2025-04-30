@@ -56,7 +56,7 @@ Last year, we received funding to make QLever fully compliant with the SPARQL 1.
 **Workaround:** This can be easily simulated using an ordinary `SELECT` query. For example, instead of `DESCRIBE wd:Q42`, one could write `SELECT ?s ?p ?o WHERE { BIND(wd:Q42 AS ?s) ?s ?p ?o }`. Note that the SPARQL standard does not dictate exactly which triples are returned to "describe" the entity. For example, one could also add triples that have the entity as their object.
 
 **Feature:** QLever does not yet support `ASK`.<BR>
-**Workaround:** This can also be easily simulated using an ordinary `SELECT` query. For example, instead of `DESCRIBE { ?subject wdt:P31 wd:Q5 . ?subject wdt:P31 wd:Q16521 }` one can equivalently write `SELECT (COUNT(*) > 0 AS ?exists) { ?subject wdt:P31 wd:Q5 . ?subject wdt:P31 wd:Q16521 }`.
+**Workaround:** This can also be easily simulated using an ordinary `SELECT` query. For example, instead of `ASK { ?subject wdt:P31 wd:Q5 . ?subject wdt:P31 wd:Q16521 }` one can equivalently write `SELECT (COUNT(*) > 0 AS ?exists) { ?subject wdt:P31 wd:Q5 . ?subject wdt:P31 wd:Q16521 }`.
 
 ## SPARQL 1.1 Features that used to be missing, but were added in the meantime
 
