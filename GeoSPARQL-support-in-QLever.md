@@ -80,6 +80,20 @@ SELECT * WHERE {
 }
 ```
 
+### `geof:centroid`
+
+The function `geof:centroid` provides the centroid of a WKT literal, as a WKT literal.
+
+#### Example Query
+
+```sparql
+PREFIX geo: <http://www.opengis.net/ont/geosparql#>
+PREFIX geof: <http://www.opengis.net/def/function/geosparql/>
+SELECT * WHERE {
+  BIND(geof:centroid("POLYGON((2 4, 4 4, 4 2, 2 2, 2 4))"^^geo:wktLiteral) AS ?c) # "POINT(3 3)"^^geo:wktLiteral
+}
+```
+
 ## QLever Spatial Search
 
 QLever supports a custom fast spatial search operation for geometries from literals with `geo:wktLiteral` datatype. It can be invoked using a `SERVICE` operation to the IRI `<https://qlever.cs.uni-freiburg.de/spatialSearch/>`. Note that this address is not contacted but only used to activate the feature locally.
