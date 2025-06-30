@@ -82,7 +82,7 @@ SELECT * WHERE {
 
 ### `geof:centroid`
 
-The function `geof:centroid` provides the centroid of a WKT literal, as a WKT literal.
+The function `geof:centroid` provides the centroid of a WKT literal, as a `POINT` WKT literal.
 
 #### Example Query
 
@@ -90,7 +90,23 @@ The function `geof:centroid` provides the centroid of a WKT literal, as a WKT li
 PREFIX geo: <http://www.opengis.net/ont/geosparql#>
 PREFIX geof: <http://www.opengis.net/def/function/geosparql/>
 SELECT * WHERE {
-  BIND(geof:centroid("POLYGON((2 4, 4 4, 4 2, 2 2, 2 4))"^^geo:wktLiteral) AS ?c) # "POINT(3 3)"^^geo:wktLiteral
+  BIND(geof:centroid("POLYGON((2 4, 4 4, 4 2, 2 2, 2 4))"^^geo:wktLiteral) AS ?c)
+  # "POINT(3 3)"^^geo:wktLiteral
+}
+```
+
+### `geof:envelope`
+
+The function `geof:envelope` provides the bounding box of a WKT literal, as a `POLYGON` WKT literal.
+
+#### Example Query
+
+```sparql
+PREFIX geo: <http://www.opengis.net/ont/geosparql#>
+PREFIX geof: <http://www.opengis.net/def/function/geosparql/>
+SELECT * {
+  BIND(geof:envelope("LINESTRING(2 4, 8 6)"^^geo:wktLiteral) AS ?envelope)
+  # Result: "POLYGON((2 4,8 4,8 6,2 6,2 4))"^^geo:wktLiteral
 }
 ```
 
