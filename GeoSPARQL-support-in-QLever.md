@@ -1,35 +1,16 @@
 QLever has limited support for features from the [OGC GeoSPARQL standard](https://docs.ogc.org/is/22-047r1/22-047r1.html). Additionally, QLever supports some custom spatial querying features.
 
-## GeoSPARQL Geometric Relations
-
-Ad-hoc calculation of geometric relations using GeoSPARQL functions (e.g. `geof:sfContains`, `geof:sfIntersects`, ...) is not yet supported (we are working on it). However, for OpenStreetMap data, geometric relations can be precomputed as part of the dataset (e.g. `ogc:sfContains`, `ogc:sfIntersects`, ... triples) using [`osm2rdf`](https://github.com/ad-freiburg/osm2rdf). It is also possible to perform an ad-hoc spatial join using our custom `SERVICE` syntax described below.
-
-Geometries from `osm2rdf` are represented as `geo:wktLiteral`s, which can be addressed by `geo:hasGeometry/geo:asWKT`. `osm2rdf` also provides centroids of objects via `geo:hasCentroid/geo:asWKT`. Please note that the geometric relations are given as triples between the OpenStreetMap entities, not the geometries.
-
-### Example with `osm2rdf`: All Buildings in the City of Freiburg
-
-```sparql
-PREFIX geo: <http://www.opengis.net/ont/geosparql#>
-PREFIX osmkey: <https://www.openstreetmap.org/wiki/Key:>
-PREFIX ogc: <http://www.opengis.net/rdf#>
-PREFIX osmrel: <https://www.openstreetmap.org/relation/>
-
-SELECT ?osm_id ?hasgeometry WHERE {
-  osmrel:62768 ogc:sfContains ?osm_id .
-  ?osm_id geo:hasGeometry/geo:asWKT ?hasgeometry .
-  ?osm_id osmkey:building [] .
-}
-```
-
-Try it: <https://qlever.cs.uni-freiburg.de/osm-planet/7cxklb>
-
 ## GeoSPARQL Functions
 
 Currently QLever implements these functions from GeoSPARQL:
 
 ### `geof:distance`, `geof:metricDistance`
 
-The function `geof:distance(?a, ?b, ?unit)` currently expects two values with `geo:wktLiteral` datatype (each containing points) and optionally a unit of measurement as an IRI or literal with `xsd:anyURI` datatype. Units are expressed using the `qudt` vocabulary as recommended in the GeoSPARQL standard. If no unit is given, the function returns the distance in kilometers. QLever also supports the `geof:metricDistance(?a, ?b)` function, which takes two points like `geof:distance` but always returns meters.
+The function `geof:distance(?a, ?b, ?unit)` currently expects two values with `geo:wktLiteral` datatype and optionally a unit of measurement as an IRI or literal with `xsd:anyURI` datatype. Units are expressed using the `qudt` vocabulary as recommended in the GeoSPARQL standard. If no unit is given, the function returns the distance in kilometers. QLever also supports the `geof:metricDistance(?a, ?b)` function, which takes two points like `geof:distance` but always returns meters.
+
+Currently, both functions only support `POINT` literals. They will be extended to other geometry types in the near future.
+
+For a fast distance-based search, please also see [GeoSPARQL Maximum Distance Search](#geosparql-maximum-distance-search) below.
 
 #### Supported Units
 
@@ -109,6 +90,59 @@ SELECT * {
   # Result: "POLYGON((2 4,8 4,8 6,2 6,2 4))"^^geo:wktLiteral
 }
 ```
+
+## GeoSPARQL Maximum Distance Search
+
+QLever supports each of the following query patterns for a fast maximum distance search:
+
+```sparql
+FILTER(geof:distance(?geom1, ?geom2) <= constant)
+FILTER(geof:metricDistance(?geom1, ?geom2) <= constant)
+FILTER(geof:distance(?geom1, ?geom2, <some-supported-unit-iri>) <= constant)
+FILTER(geof:distance(?geom1, ?geom2, "some-supported-unit-iri"^^xsd:anyURI) <= constant)
+```
+
+In the *Analysis* view of the QLever UI you can see *Spatial Join* instead of *Cartesian Product Join*, when the optimization is in effect. The GeoSPARQL maximum distance search is a standard syntax method for using the [QLever Spatial Search](#qlever-spatial-search). This feature provides more options, for example nearest neighbor search.
+
+*Current quirk:* The maximum distance search (each of the `FILTER` patterns above) supports the WKT geometry types `POINT`, `LINESTRING`, `POLYGON`, `MULTIPOINT`, `MULTILINESTRING`, `MULTIPOLYGON` and `GEOMETRYCOLLECTION`, while the non-optimized `geof:distance` and `geof:metricDistance` implementation only supports `POINT` so far.
+
+### Example Query
+
+All pairs of restaurants within 50 meters of public transport stops:
+
+```sparql
+SELECT ?restaurant ?stop ?restaurant_geometry WHERE {
+  ?restaurant osmkey:amenity "restaurant" ;
+              geo:hasGeometry/geo:asWKT ?restaurant_geometry .
+  ?stop osmkey:public_transport "stop_position" ;
+        geo:hasGeometry/geo:asWKT ?stop_geometry .
+  FILTER (geof:metricDistance(?restaurant_geometry,?stop_geometry) <= 50)
+}
+```
+
+## GeoSPARQL Geometric Relations
+
+Ad-hoc calculation of geometric relations using GeoSPARQL functions (e.g. `geof:sfContains`, `geof:sfIntersects`, ...) is not yet supported, however we are working on it. In particular, a first draft for `FILTER(geof:sfContains(?a, ?b))` is available in #2140. Also, for OpenStreetMap data, geometric relations can be precomputed as part of the dataset (e.g. `ogc:sfContains`, `ogc:sfIntersects`, ... triples) using [`osm2rdf`](https://github.com/ad-freiburg/osm2rdf). It is also possible to perform an ad-hoc spatial join using our custom `SERVICE` syntax described below ([QLever Spatial Search](#qlever-spatial-search)).
+
+Geometries from `osm2rdf` are represented as `geo:wktLiteral`s, which can be addressed by `geo:hasGeometry/geo:asWKT`. `osm2rdf` also provides centroids of objects via `geo:hasCentroid/geo:asWKT`. Please note that the geometric relations are given as triples between the OpenStreetMap entities, not the geometries.
+
+### Example with `osm2rdf`: All Buildings in the City of Freiburg
+
+```sparql
+PREFIX geo: <http://www.opengis.net/ont/geosparql#>
+PREFIX osmkey: <https://www.openstreetmap.org/wiki/Key:>
+PREFIX ogc: <http://www.opengis.net/rdf#>
+PREFIX osmrel: <https://www.openstreetmap.org/relation/>
+
+SELECT ?osm_id ?hasgeometry WHERE {
+  osmrel:62768 ogc:sfContains ?osm_id .
+  ?osm_id geo:hasGeometry/geo:asWKT ?hasgeometry .
+  ?osm_id osmkey:building [] .
+}
+```
+
+Try it: <https://qlever.cs.uni-freiburg.de/osm-planet/7cxklb>
+
 
 ## QLever Spatial Search
 
