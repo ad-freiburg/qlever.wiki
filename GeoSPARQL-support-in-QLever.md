@@ -104,6 +104,8 @@ FILTER(geof:distance(?geom1, ?geom2, "some-supported-unit-iri"^^xsd:anyURI) <= c
 
 In the *Analysis* view of the QLever UI you can see *Spatial Join* instead of *Cartesian Product Join*, when the optimization is in effect. The GeoSPARQL maximum distance search is a standard syntax method for using the [QLever Spatial Search](#qlever-spatial-search). The custom feature provides more options, for example nearest neighbor search.
 
+The implementation currently has to parse WKT geometries for all geometry types except points. This is being worked on, so you may expect a performance improvement in the future.
+
 *Current quirk:* The maximum distance search (each of the `FILTER` patterns above) supports the WKT geometry types `POINT`, `LINESTRING`, `POLYGON`, `MULTIPOINT`, `MULTILINESTRING`, `MULTIPOLYGON` and `GEOMETRYCOLLECTION`, while the non-optimized `geof:distance` and `geof:metricDistance` implementation only supports `POINT` so far.
 
 ### Example Query
@@ -122,11 +124,43 @@ SELECT ?restaurant ?stop ?restaurant_geometry WHERE {
 
 ## GeoSPARQL Geometric Relations
 
-Ad-hoc calculation of geometric relations using GeoSPARQL functions (e.g. `geof:sfContains`, `geof:sfIntersects`, ...) is not yet supported, however we are working on it. In particular, a first draft for `FILTER(geof:sfContains(?a, ?b))` is available in #2140. Also, for OpenStreetMap data, geometric relations can be precomputed as part of the dataset (e.g. `ogc:sfContains`, `ogc:sfIntersects`, ... triples) using [`osm2rdf`](https://github.com/ad-freiburg/osm2rdf). It is also possible to perform an ad-hoc spatial join using our custom `SERVICE` syntax described below ([QLever Spatial Search](#qlever-spatial-search)).
+QLever supports each of the following query patterns for a GeoSPARQL geometric relation functions:
 
-Geometries from `osm2rdf` are represented as `geo:wktLiteral`s, which can be addressed by `geo:hasGeometry/geo:asWKT`. `osm2rdf` also provides centroids of objects via `geo:hasCentroid/geo:asWKT`. Please note that the geometric relations are given as triples between the OpenStreetMap entities, not the geometries.
+```sparql
+FILTER (geof:sfIntersects(?geom1, ?geom2))
+FILTER (geof:sfContains(?geom1, ?geom2))
+FILTER (geof:sfCovers(?geom1, ?geom2))
+FILTER (geof:sfCrosses(?geom1, ?geom2))
+FILTER (geof:sfTouches(?geom1, ?geom2))
+FILTER (geof:sfEquals(?geom1, ?geom2))
+FILTER (geof:sfOverlaps(?geom1, ?geom2))
+```
 
-### Example with `osm2rdf`: All Buildings in the City of Freiburg
+These GeoSPARQL-compliant filters are a standard syntax method for using the [QLever Spatial Search](#qlever-spatial-search) with `qlss:algorithm` set to `qlss:libspatialjoin` and `qlss:joinType` set appropriately.
+
+*Note:* Currently, the functions stated above are only supported in `FILTER`s between two different variables. Also there may not be multiple filters on the same pair of variables. Otherwise the query processing will return an error. This will be fixed in the near future. Also, the implementation currently has to parse WKT geometries for all geometry types except points. This is being worked on, so you may expect a performance improvement in the future.
+
+### Example Query
+
+This query finds all railway lines crossing a river.
+
+```sparql
+SELECT ?river ?rail ?rail_geometry WHERE {
+  ?river osmkey:waterway "river" ;
+         geo:hasGeometry/geo:asWKT ?river_geometry .
+  ?rail osmkey:railway "rail" ;
+        geo:hasGeometry/geo:asWKT ?rail_geometry .
+  FILTER (geof:sfIntersects(?rail_geometry,?river_geometry))
+}
+```
+
+Try it: <https://qlever.cs.uni-freiburg.de/osm-planet/FKzeVH>
+
+### Precomputing GeoSPARQL geometric relations using `osm2rdf`
+
+For OpenStreetMap data, geometric relations can be precomputed as part of the dataset (e.g. `ogc:sfContains`, `ogc:sfIntersects`, ... triples) using [`osm2rdf`](https://github.com/ad-freiburg/osm2rdf). Geometries from `osm2rdf` are represented as `geo:wktLiteral`s, which can be addressed by `geo:hasGeometry/geo:asWKT`. `osm2rdf` also provides centroids of objects via `geo:hasCentroid/geo:asWKT` and more, if requested. Please note that the geometric relations are given as triples between the OpenStreetMap entities, not the geometries.
+
+#### Example Query with `osm2rdf`: All Buildings in the City of Freiburg
 
 ```sparql
 PREFIX geo: <http://www.opengis.net/ont/geosparql#>
