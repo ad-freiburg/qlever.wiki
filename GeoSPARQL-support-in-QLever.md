@@ -93,7 +93,7 @@ SELECT * {
 
 ### `geof:geometryType`
 
-The function `geof:geometryType` returns an `xsd:anyURI` literal containing the identifier of the given WKT literal. For a valid and supported geometry the type identifier will be one of the following.
+The function `geof:geometryType` returns an `xsd:anyURI` literal containing the identifier of the given WKT literal. For a geometry of a supported type, the type identifier will be one of the following.
 
 - `http://www.opengis.net/ont/sf#Point`
 - `http://www.opengis.net/ont/sf#LineString`
