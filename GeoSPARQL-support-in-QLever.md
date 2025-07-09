@@ -106,9 +106,12 @@ The function `geof:geometryType` returns an `xsd:anyURI` literal containing the 
 #### Example Query
 
 ```sparql
+PREFIX geof: <http://www.opengis.net/def/function/geosparql/>
+PREFIX geo: <http://www.opengis.net/ont/geosparql#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 SELECT * {
   BIND(geof:geometryType("LINESTRING(2 4, 8 6)"^^geo:wktLiteral) AS ?geometryType)
-  # Result: "http://www.opengis.net/ont/sf#LineString"^^<http://www.w3.org/2001/XMLSchema#anyURI>
+  # Result: "http://www.opengis.net/ont/sf#LineString"^^xsd:anyURI
 }
 ```
 
