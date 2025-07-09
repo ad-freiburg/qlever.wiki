@@ -91,6 +91,27 @@ SELECT * {
 }
 ```
 
+### `geof:geometryType`
+
+The function `geof:geometryType` returns an `xsd:anyURI` literal containing the identifier of the given WKT literal. For a valid and supported geometry the type identifier will be one of the following.
+
+- `http://www.opengis.net/ont/sf#Point`
+- `http://www.opengis.net/ont/sf#LineString`
+- `http://www.opengis.net/ont/sf#Polygon`
+- `http://www.opengis.net/ont/sf#MultiPoint`
+- `http://www.opengis.net/ont/sf#MultiLineString`
+- `http://www.opengis.net/ont/sf#MultiPolygon`
+- `http://www.opengis.net/ont/sf#GeometryCollection`
+
+#### Example Query
+
+```sparql
+SELECT * {
+  BIND(geof:geometryType("LINESTRING(2 4, 8 6)"^^geo:wktLiteral) AS ?geometryType)
+  # Result: "http://www.opengis.net/ont/sf#LineString"^^<http://www.w3.org/2001/XMLSchema#anyURI>
+}
+```
+
 ## GeoSPARQL Maximum Distance Search
 
 QLever supports each of the following query patterns for a fast maximum distance search:
