@@ -158,6 +158,7 @@ FILTER (geof:sfCrosses(?geom1, ?geom2))
 FILTER (geof:sfTouches(?geom1, ?geom2))
 FILTER (geof:sfEquals(?geom1, ?geom2))
 FILTER (geof:sfOverlaps(?geom1, ?geom2))
+FILTER (geof:sfWithin(?geom1, ?geom2))
 ```
 
 These GeoSPARQL-compliant filters are a standard syntax method for using the [QLever Spatial Search](#qlever-spatial-search) with `qlss:algorithm` set to `qlss:libspatialjoin` and `qlss:joinType` set appropriately.
