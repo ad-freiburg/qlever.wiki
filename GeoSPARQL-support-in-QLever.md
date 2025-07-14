@@ -115,6 +115,24 @@ SELECT * {
 }
 ```
 
+### `geof:minX`, `geof:minY`, `geof:maxX` and `geof:maxY`
+
+The functions `geof:minX`, `geof:minY`, `geof:maxX` and `geof:maxY` return the bounding coordinates of the geometry represented by the given WKT literal.
+
+#### Example Query
+
+```sparql
+PREFIX geo: <http://www.opengis.net/ont/geosparql#>
+PREFIX geof: <http://www.opengis.net/def/function/geosparql/>
+SELECT * {
+  BIND("LINESTRING(2 4, 3 3, 6 8)"^^geo:wktLiteral AS ?geometry)
+  BIND (geof:minX(?geometry) AS ?minX) # Result: 2
+  BIND (geof:minY(?geometry) AS ?minY) # Result: 4
+  BIND (geof:maxX(?geometry) AS ?maxX) # Result: 6
+  BIND (geof:maxY(?geometry) AS ?maxY) # Result: 8
+}
+```
+
 ## GeoSPARQL Maximum Distance Search
 
 QLever supports each of the following query patterns for a fast maximum distance search:
