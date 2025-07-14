@@ -127,7 +127,7 @@ PREFIX geof: <http://www.opengis.net/def/function/geosparql/>
 SELECT * {
   BIND("LINESTRING(2 4, 3 3, 6 8)"^^geo:wktLiteral AS ?geometry)
   BIND (geof:minX(?geometry) AS ?minX) # Result: 2
-  BIND (geof:minY(?geometry) AS ?minY) # Result: 4
+  BIND (geof:minY(?geometry) AS ?minY) # Result: 3
   BIND (geof:maxX(?geometry) AS ?maxX) # Result: 6
   BIND (geof:maxY(?geometry) AS ?maxY) # Result: 8
 }
