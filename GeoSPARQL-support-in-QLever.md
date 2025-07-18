@@ -133,6 +133,10 @@ SELECT * {
 }
 ```
 
+## Geometry Preprocessing
+
+QLever can preprocess geometries to accelerate various queries. This can be requested via the option `--vocabulary-type on-disk-compressed-geo-split` of `IndexBuilderMain` and `qlever index`. If this option is used, QLever will currently precompute centroid, bounding boxes and geometry types of all WKT literals in the input dataset. These can be used for the respective GeoSPARQL functions, but also for further optimizations currently in development. If you use this option, please expect that you have to rebuild your index multiple times in the coming weeks and months while QLever is being updated to support more GeoSPARQL features efficiently. The server will report an error during startup if an index rebuild is necessary.
+
 ## GeoSPARQL Maximum Distance Search
 
 QLever supports each of the following query patterns for a fast maximum distance search:
