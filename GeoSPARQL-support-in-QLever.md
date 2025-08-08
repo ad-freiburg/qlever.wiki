@@ -1,4 +1,12 @@
-QLever has limited support for features from the [OGC GeoSPARQL standard](https://docs.ogc.org/is/22-047r1/22-047r1.html). Additionally, QLever supports some custom spatial querying features.
+QLever has support for a selection of the most relevant features from the [OGC GeoSPARQL standard](https://docs.ogc.org/is/22-047r1/22-047r1.html): see below for a detailed list. Additionally, QLever supports some custom spatial querying features beyond the GeoSPARQL standard, like nearest neighbor search.
+
+## Geometry Preprocessing
+
+QLever can preprocess geometries to accelerate various queries. This can be requested via the option `VOCABULARY_TYPE = on-disk-compressed-geo-split` in the `[index]` section of your `Qleverfile` for use with `qlever index` or the `--vocabulary-type on-disk-compressed-geo-split` argument of `IndexBuilderMain`.
+
+If this option is used, QLever will currently precompute centroid, bounding boxes and geometry types of all WKT literals in the input dataset. These can be used for the respective [GeoSPARQL functions](#geosparql-functions), but also for further optimizations (for example, automatic prefiltering of geometries for more efficient [geometric relation filters](#geosparql-geometric-relations)). More optimizations will be added over time.
+
+*Note:* If you use this option, please expect that you have to rebuild your index multiple times in the coming weeks and months while QLever is being updated to support more GeoSPARQL features efficiently. The server will report an error during startup if an index rebuild is necessary.
 
 ## GeoSPARQL Functions
 
@@ -132,10 +140,6 @@ SELECT * {
   BIND (geof:maxY(?geometry) AS ?maxY) # Result: 8
 }
 ```
-
-## Geometry Preprocessing
-
-QLever can preprocess geometries to accelerate various queries. This can be requested via the option `--vocabulary-type on-disk-compressed-geo-split` of `IndexBuilderMain` and `qlever index`. If this option is used, QLever will currently precompute centroid, bounding boxes and geometry types of all WKT literals in the input dataset. These can be used for the respective GeoSPARQL functions, but also for further optimizations currently in development. If you use this option, please expect that you have to rebuild your index multiple times in the coming weeks and months while QLever is being updated to support more GeoSPARQL features efficiently. The server will report an error during startup if an index rebuild is necessary.
 
 ## GeoSPARQL Maximum Distance Search
 
