@@ -1,4 +1,11 @@
-**QLever aims to support the full SPARQL 1.1 standard and is not far away from it anymore**
+# QLever is compliant with the SPARQL 1.1 standard since the end of June 2025.
+
+The test results for the [W3C test suite](https://www.w3.org/2009/sparql/docs/tests/) on the latest version of the code can be inspected on https://qlever.dev/sparql-conformance . The test suite is run automatically for each new commit, to make sure that no regressions happen in future developments.
+
+
+# The rest of the document is outdated [and is kept here for historical reference]
+
+## The following section describes the state on 30.04.2025 [outdate by now]
 
 Last year, we received funding to make QLever fully compliant with the SPARQL 1.1 standard. The deadline is 30.06.2025. Our goal is to not only implement the standard, but to do so in a way that maintains QLever outstanding efficiency. The vast majority of features is already implemented. Here is an overview over all the features, grouped according to the test suite https://www.w3.org/2009/sparql/docs/tests . Last updated on 20.02.2025.
 
@@ -33,9 +40,9 @@ Last year, we received funding to make QLever fully compliant with the SPARQL 1.
 [1] QLever currently represents all integers in at most 60 bits. It therefore never outputs integers as `xsd:integer`, but always as `xsd:int`. Most checks in the test suite involving integers expect `xsd:integer`.
 
 
-# The rest of this page was last updated in August 2024 (and is kept here for historical reference)
+## The following section describes the state on 30.08.2024 [outdate by now]
 
-## SPARQL 1.1 features that are not yet implemented, with a workaround or an estimate of when they will be implemented
+**SPARQL 1.1 features that are not yet implemented, with a workaround or an estimate of when they will be implemented**
 
 **Feature:** QLever currently does not support named graphs (`GRAPH`, `FROM`, `FROM NAMED`).<BR>
 **Plan:** We are currently working on it, see [PR #1337](https://github.com/ad-freiburg/qlever/pull/1337). Expected to be available by July.
