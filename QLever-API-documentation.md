@@ -1,4 +1,4 @@
-The API for a SPARQL endpoint is largely dictated by the SPARQL standard. Here is the official document that defines the format for the media types `application/csv` (CSV), `application/tab-separated-values` (TSV), and `application/sparql-results+json` (JSON): https://www.w3.org/TR/sparql11-results-csv-tsv/
+The API for a SPARQL endpoint is largely dictated by the SPARQL standard. Here is the official document that defines the format for the media types `text/csv` (CSV), `text/tab-separated-values` (TSV), and `application/sparql-results+json` (JSON): https://www.w3.org/TR/sparql11-results-csv-tsv/
 
 In addition, QLever also supports its own media type `application/qlever-results+json`. This also provides the query result as JSON (but in a more compact form then with `application/sparql-results+json`), and additionally information about the running time of the query, the query execution plan, etc. The JSON is self-explanatory: to understand it, simply issue the corresponding curl command for a simple query, for example:
 
